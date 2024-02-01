@@ -7,7 +7,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import static autum.com.users.utils.DateUtil.getLocalDateTimeUTCNow;
-import static autum.com.users.utils.Generator.generateIdentifier;
+import static autum.com.users.utils.Generator.generateUUID;
 
 @Data
 @NoArgsConstructor
@@ -22,7 +22,7 @@ public class UserDto {
     private String email;
     private CityDto city;
     private List<SkillDto> skills;
-    private String avatarUrl;
+    private String avatarName;
     private String about;
     private LocalDateTime createdAt;
     private LocalDateTime deactivatedAt;
@@ -34,7 +34,7 @@ public class UserDto {
     private Long subscribers;
 
     public UserDto(CreateUserDto dto) {
-        this.identifier = generateIdentifier();
+        this.identifier = generateUUID();
         this.firstName = dto.getFirstName();
         this.lastName = dto.getLastName();
         this.middleName = dto.getMiddleName();

@@ -6,7 +6,7 @@ import static autum.com.users.utils.DateUtil.getTimeNowMillisUTC;
 
 public class Generator {
 
-    public static String generateIdentifier() {
+    public static String generateUUID() {
         var time = String.valueOf(getTimeNowMillisUTC());
         return UUID.nameUUIDFromBytes(time.getBytes())
                 .toString()

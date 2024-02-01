@@ -7,7 +7,7 @@ public class UtilsTest {
 
     @Test
     public void generateIdentifierTest() {
-        var result = Generator.generateIdentifier();
+        var result = Generator.generateUUID();
         assertNotNull(result);
         assertEquals(32, result.length());
         assertTrue(result.matches("^\\w*$"));

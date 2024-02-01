@@ -8,13 +8,19 @@ import autum.com.users.business.user.exception.UserAlreadyExistsException;
 import autum.com.users.business.user.exception.UserBlockedException;
 import autum.com.users.business.user.exception.UserDeactivatedException;
 import autum.com.users.business.user.exception.UserNotFoundException;
+import autum.com.users.business.user.persistance.PhotoStorageRepository;
 import autum.com.users.business.user.persistance.UserRepository;
 import autum.com.users.utils.DateUtil;
+import autum.com.users.utils.Generator;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 
+import javax.transaction.Transactional;
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
 import java.util.Set;
 
@@ -26,6 +32,9 @@ import static autum.com.users.business.user.dto.UserDto.Status.DEACTIVATED;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepo;
+    private final PhotoStorageRepository photoStorage;
+
+    private static final String EXTENSION = ".jpeg";
 
     @Override
     public UserDto getUserWithCount(String identifier) {
@@ -100,6 +109,41 @@ public class UserServiceImpl implements UserService {
             checkUser(user);
         }
         return list;
+    }
+
+    //TODO проверить пересохранение на то же самое имя
+    @Transactional
+    @Override
+    public void addAvatar(String userUuid, MultipartFile mf) {
+        UserDto dto = userRepo.getUser(userUuid);
+        checkUser(dto);
+        if (dto.getAvatarName() == null) {
+            dto.setAvatarName(Generator.generateUUID() + EXTENSION);
+            dto = userRepo.saveUser(dto);
+        }
+        try {
+            var tempFile = File.createTempFile("temp", EXTENSION);
+            mf.transferTo(tempFile);
+            var path = dto.getIdentifier() + "/" + dto.getAvatarName();
+            photoStorage.put(path, tempFile);
+            tempFile.deleteOnExit();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Transactional
+    @Override
+    public void deleteAvatar(String userUuid) {
+        UserDto dto = userRepo.getUser(userUuid);
+        checkUser(dto);
+        dto.setAvatarName(null);
+        dto = userRepo.saveUser(dto);
+        photoStorage.delete(dto.getIdentifier() + "/" + dto.getAvatarName());
+    }
+
+    private String getPrefix(UserDto dto) {
+        return dto.getIdentifier() + "/";
     }
 
     public void checkUser(UserDto user) {

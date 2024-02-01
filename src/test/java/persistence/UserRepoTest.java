@@ -54,7 +54,7 @@ public class UserRepoTest {
         user.setEmail("email@gmail.com");
         user.setCity(city);
         user.setSkills(List.of(skill));
-        user.setAvatarUrl("https://uprostim.com/image107-65.jpg");
+        user.setAvatarName("image107-65.jpg");
         user.setAbout("wtf");
         user.setCreatedAt(time);
         user.setSex(1);
@@ -90,7 +90,7 @@ public class UserRepoTest {
         userDto.setEmail("email@gmail.com");
         userDto.setCity(cityDto);
         userDto.setSkills(List.of(skillDto));
-        userDto.setAvatarUrl("https://uprostim.com/image107-65.jpg");
+        userDto.setAvatarName("https://uprostim.com/image107-65.jpg");
         userDto.setAbout("wtf");
         userDto.setCreatedAt(time);
         userDto.setSex(UserDto.Sex.MALE);
@@ -144,7 +144,7 @@ public class UserRepoTest {
         user.setEmail("email@gmail.com");
         user.setCity(city);
         user.setSkills(List.of(skill));
-        user.setAvatarUrl("https://uprostim.com/image107-65.jpg");
+        user.setAvatarName("image107-65.jpg");
         user.setAbout("wtf");
         user.setCreatedAt(time);
         user.setSex(1);
@@ -178,7 +178,7 @@ public class UserRepoTest {
         userDto.setEmail("email@gmail.com");
         userDto.setCity(cityDto);
         userDto.setSkills(List.of(skillDto));
-        userDto.setAvatarUrl("https://uprostim.com/image107-65.jpg");
+        userDto.setAvatarName("image107-65.jpg");
         userDto.setAbout("wtf");
         userDto.setCreatedAt(time);
         userDto.setSex(UserDto.Sex.MALE);

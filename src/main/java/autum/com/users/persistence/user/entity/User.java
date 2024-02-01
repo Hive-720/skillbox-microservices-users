@@ -34,7 +34,7 @@ public class User {
     @OneToMany
     @JoinColumn(name = "user_id")
     private List<Skill> skills;
-    private String avatarUrl;
+    private String avatarName;
     private String about;
     private LocalDateTime createdAt;
     private LocalDateTime deactivatedAt;

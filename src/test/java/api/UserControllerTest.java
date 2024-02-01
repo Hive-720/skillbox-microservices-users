@@ -100,7 +100,7 @@ public class UserControllerTest {
         userDto.setEmail("email@gmail.com");
         userDto.setCity(city);
         userDto.setSkills(List.of(skill));
-        userDto.setAvatarUrl("https://android-obzor.com/man-silhouette.jpg");
+        userDto.setAvatarName("https://android-obzor.com/man-silhouette.jpg");
         userDto.setAbout("wtf");
         userDto.setCreatedAt(time);
         userDto.setSex(UserDto.Sex.MALE);
@@ -132,7 +132,7 @@ public class UserControllerTest {
         userResponse.setEmail(userDto.getEmail());
         userResponse.setCity(cityResponse);
         userResponse.setSkills(List.of(skillsResponse));
-        userResponse.setAvatarUrl(userDto.getAvatarUrl());
+        userResponse.setAvatarUrl(userDto.getAvatarName());
         userResponse.setAbout(userDto.getAbout());
         userResponse.setCreatedAt(DateUtil.getMillisFromLocalDateTime(userDto.getBirthdayAt()));
         userResponse.setStatus(userDto.getStatus().name());
@@ -241,7 +241,7 @@ public class UserControllerTest {
         userDto.setEmail("email@gmail.com");
         userDto.setCity(city);
         userDto.setSkills(List.of(skill));
-        userDto.setAvatarUrl("https://android-obzor.com/man-silhouette.jpg");
+        userDto.setAvatarName("https://android-obzor.com/man-silhouette.jpg");
         userDto.setAbout("wtf");
         userDto.setCreatedAt(time);
         userDto.setSex(UserDto.Sex.MALE);
@@ -262,7 +262,7 @@ public class UserControllerTest {
         userShort.setIdentifier(userDto.getIdentifier());
         userShort.setFirstName(userDto.getFirstName());
         userShort.setLastName(userDto.getLastName());
-        userShort.setAvatarUrl(userDto.getAvatarUrl());
+        userShort.setAvatarUrl(userDto.getAvatarName());
 
         var userListResponse = new UserListResponse();
         userListResponse.setTotalCount(userListDto.getTotalCount());

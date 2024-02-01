@@ -1,5 +1,6 @@
 package autum.com.users.config;
 
+import org.springdoc.core.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.ResourceBundleMessageSource;
@@ -42,4 +43,12 @@ public class WebConfig {
         filter.setAfterMessagePrefix("REQUEST DATA: ");
         return filter;
     }
+
+//    @Bean
+//    public GroupedOpenApi yourApi() {
+//        return GroupedOpenApi.builder()
+//                .group("your-api")
+//                .pathsToMatch("/your-api/**")
+//                .build();
+//    }
 }

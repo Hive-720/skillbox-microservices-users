@@ -5,7 +5,7 @@ stages:
   - regressTest
   - performanceTest
   - sonarqube-check
-  - deploy
+  - deployArtifact
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -15,17 +15,17 @@ test:
   script:
     - gradle test
 
-integrationTest:
+integration_test:
   stage: integrationTest
   script:
     - gradle integTest
 
-smokeTest:
+smoke_test:
   stage: smokeTest
   script:
     - gradle smokeTest
 
-regressTest:
+regress_test:
   stage: regressTest
   script:
     - gradle regressTest
@@ -42,13 +42,22 @@ performance_test:
     - docker compose down --volumes
   when: manual
 
-deploy:
-  stage: deploy
+artifactory:
+  stage: deployArtifact
   script:
     - gradle bootJar
     - echo ${CI_ARTIFACTORY_PASSWORD} | docker login -u autum --password-stdin registry.gitlab.com/skillbox-microservices1/users-service
     - docker build -t registry.gitlab.com/skillbox-microservices1/users-service/users-service:1.0.0-SNAPSHOT .
     - docker push registry.gitlab.com/skillbox-microservices1/users-service/users-service:1.0.0-SNAPSHOT
+
+#deploy-to-dev:
+#  variables:
+#    ENV: develop
+#  when: manual
+#  only:
+#    - develop
+
+
 
 #build-check:
 #  stage: test

@@ -59,7 +59,7 @@ public class SubscribeServiceTest {
         userDto.setMsisdn("375291467890");
         userDto.setEmail("email@gmail.com");
         userDto.setCity(city);
-        userDto.setAvatarUrl("http://avatars.com/avatar_1.jpg");
+        userDto.setAvatarName("http://avatars.com/avatar_1.jpg");
         userDto.setAbout("wtf");
         userDto.setCreatedAt(LocalDateTime.now());
         userDto.setSex(UserDto.Sex.MALE);
@@ -75,7 +75,7 @@ public class SubscribeServiceTest {
         userDto1.setMsisdn("375291467890");
         userDto1.setEmail("amail@gmail.com");
         userDto1.setCity(city);
-        userDto1.setAvatarUrl("http://avatars.com/avatar_1.jpg");
+        userDto1.setAvatarName("http://avatars.com/avatar_1.jpg");
         userDto1.setAbout("wtf");
         userDto1.setCreatedAt(LocalDateTime.now());
         userDto1.setSex(UserDto.Sex.MALE);
@@ -127,7 +127,7 @@ public class SubscribeServiceTest {
         userDto.setMsisdn("375291467890");
         userDto.setEmail("email@gmail.com");
         userDto.setCity(city);
-        userDto.setAvatarUrl("http://avatars.com/avatar_1.jpg");
+        userDto.setAvatarName("http://avatars.com/avatar_1.jpg");
         userDto.setAbout("wtf");
         userDto.setCreatedAt(LocalDateTime.now());
         userDto.setSex(UserDto.Sex.MALE);
@@ -143,7 +143,7 @@ public class SubscribeServiceTest {
         userDto1.setMsisdn("375291467890");
         userDto1.setEmail("amail@gmail.com");
         userDto1.setCity(city);
-        userDto1.setAvatarUrl("http://avatars.com/avatar_1.jpg");
+        userDto1.setAvatarName("http://avatars.com/avatar_1.jpg");
         userDto1.setAbout("wtf");
         userDto1.setCreatedAt(LocalDateTime.now());
         userDto1.setSex(UserDto.Sex.MALE);
@@ -190,7 +190,7 @@ public class SubscribeServiceTest {
         userDto.setMsisdn("375291467890");
         userDto.setEmail("email@gmail.com");
         userDto.setCity(city);
-        userDto.setAvatarUrl("http://avatars.com/avatar_1.jpg");
+        userDto.setAvatarName("http://avatars.com/avatar_1.jpg");
         userDto.setAbout("wtf");
         userDto.setCreatedAt(LocalDateTime.now());
         userDto.setSex(UserDto.Sex.MALE);
@@ -206,7 +206,7 @@ public class SubscribeServiceTest {
         userDto1.setMsisdn("375291467890");
         userDto1.setEmail("amail@gmail.com");
         userDto1.setCity(city);
-        userDto1.setAvatarUrl("http://avatars.com/avatar_1.jpg");
+        userDto1.setAvatarName("http://avatars.com/avatar_1.jpg");
         userDto1.setAbout("wtf");
         userDto1.setCreatedAt(LocalDateTime.now());
         userDto1.setSex(UserDto.Sex.MALE);
@@ -252,7 +252,7 @@ public class SubscribeServiceTest {
         userDto.setMsisdn("375291467890");
         userDto.setEmail("email@gmail.com");
         userDto.setCity(city);
-        userDto.setAvatarUrl("http://avatars.com/avatar_1.jpg");
+        userDto.setAvatarName("http://avatars.com/avatar_1.jpg");
         userDto.setAbout("wtf");
         userDto.setCreatedAt(LocalDateTime.now());
         userDto.setSex(UserDto.Sex.MALE);
@@ -316,7 +316,7 @@ public class SubscribeServiceTest {
         userDto.setMsisdn("375291467890");
         userDto.setEmail("email@gmail.com");
         userDto.setCity(city);
-        userDto.setAvatarUrl("http://avatars.com/avatar_1.jpg");
+        userDto.setAvatarName("http://avatars.com/avatar_1.jpg");
         userDto.setAbout("wtf");
         userDto.setCreatedAt(LocalDateTime.now());
         userDto.setSex(UserDto.Sex.MALE);

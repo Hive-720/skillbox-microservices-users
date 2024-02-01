@@ -11,6 +11,7 @@ import autum.com.users.infrastructure.mapstruct.Mapper;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 
 import static org.springframework.http.HttpStatus.OK;
@@ -61,4 +62,21 @@ public class UserController {
         var users = userService.getUserListByName(name, pageable);
         return mapper.map(users, UserListResponse.class);
     }
+
+    //TODO аутентификация!
+    @DeleteMapping("{userUuid}/avatar/delete")
+    @ResponseStatus(code = OK)
+    public void deleteAvatar(@PathVariable String userUuid) {
+        userService.deleteAvatar(userUuid);
+    }
+
+    //TODO аутентификация!
+    //TODO валидация image
+    @PostMapping("{userUuid}/avatar/add")
+    @ResponseStatus(code = OK)
+    public void addAvatar(@PathVariable String userUuid, MultipartFile image) {
+        userService.addAvatar(userUuid, image);
+    }
+
+
 }

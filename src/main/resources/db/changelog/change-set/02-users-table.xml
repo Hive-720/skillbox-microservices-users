@@ -25,7 +25,7 @@
             <column name="email" type="varchar(320)">
                 <constraints nullable="false"/>
             </column>
-            <column name="avatar_url" type="varchar(2000)"/>
+            <column name="avatar_name" type="varchar(2000)"/>
             <column name="city_id" type="bigint">
                 <constraints foreignKeyName="user_city_fk" references="cities(id)"/>
             </column>
