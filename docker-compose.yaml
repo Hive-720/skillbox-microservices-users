@@ -1,6 +1,7 @@
 version: "3.9"
 
 services:
+
   db-postgres:
     container_name: POSTGRES
     image: postgres:16.0
@@ -30,9 +31,18 @@ services:
       dockerfile: Dockerfile
     depends_on:
       - db-postgres
+      - zipkin
+      - image-storage
     ports:
       - 19919:19919
     environment:
+      - aws-storage.endpoint=${MINIO_HOST}:${MINIO_PORT1}
+      - aws-storage.external-host=${MINIO_EXTERNAL_HOST}
+      - aws-storage.singer=AWSS3V4SignerType
+      - aws-storage.access-key=93hpjtUjLN6cjj3llgGr
+      - aws-storage.secret-key=MsXfYeRX8vgBAGsKKtY9CpvZFJiyuc8aTvbMx1s2
+      - aws-storage.region=rus
+      - aws-storage.bucket=user-photo
       - spring.profiles.active=${SPRING_PROFILE}
       - spring.datasource.url=jdbc:postgresql://${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DB}?currentSchema=${POSTGRES_SCHEMA}
       - spring.datasource.username=${POSTGRES_USER}
@@ -41,9 +51,12 @@ services:
       - spring.liquibase.user=${POSTGRES_USER}
       - spring.liquibase.password=${POSTGRES_PASSWORD}
       - spring.liquibase.default-schema=${POSTGRES_SCHEMA}
+      - spring.sleuth.enabled=true
+      - spring.zipkin.base-url=${TRACER_HOST}
+      - logging.level.autum.com.users=TRACE
 
   image-storage:
-    container_name: IMAGE-STORAGE
+    container_name: AVATAR-STORAGE
     image: bitnami/minio
     ports:
       - ${MINIO_PORT1}:${MINIO_PORT1}
@@ -52,7 +65,7 @@ services:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     volumes:
-      - minio_data:/data
+      - photo_data:/data
 
   #  jaeger:
   #    container_name: JAEGER
@@ -64,10 +77,11 @@ services:
   #      COLLECTOR_OTLP_ENABLED: true
 
   zipkin:
-    container_name: ZIPKIN
+    container_name: ZIPKIN-USER
     image: openzipkin/zipkin
     ports:
       - 9411:9411
 
 volumes:
+  photo_data:
   pgadmin_data:

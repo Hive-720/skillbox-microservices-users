@@ -23,6 +23,7 @@ public class UserDto {
     private CityDto city;
     private List<SkillDto> skills;
     private String avatarName;
+    private String avatarUrl;
     private String about;
     private LocalDateTime createdAt;
     private LocalDateTime deactivatedAt;

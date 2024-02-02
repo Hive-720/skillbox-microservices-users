@@ -64,7 +64,7 @@ public class UserController {
     }
 
     //TODO аутентификация!
-    @DeleteMapping("{userUuid}/avatar/delete")
+    @DeleteMapping("/{userUuid}/avatar")
     @ResponseStatus(code = OK)
     public void deleteAvatar(@PathVariable String userUuid) {
         userService.deleteAvatar(userUuid);
@@ -72,7 +72,7 @@ public class UserController {
 
     //TODO аутентификация!
     //TODO валидация image
-    @PostMapping("{userUuid}/avatar/add")
+    @PostMapping("/{userUuid}/avatar/add")
     @ResponseStatus(code = OK)
     public void addAvatar(@PathVariable String userUuid, MultipartFile image) {
         userService.addAvatar(userUuid, image);

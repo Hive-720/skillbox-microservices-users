@@ -10,9 +10,11 @@ import autum.com.users.business.user.exception.UserDeactivatedException;
 import autum.com.users.business.user.exception.UserNotFoundException;
 import autum.com.users.business.user.persistance.PhotoStorageRepository;
 import autum.com.users.business.user.persistance.UserRepository;
+import autum.com.users.properties.PhotoStorageProperties;
 import autum.com.users.utils.DateUtil;
 import autum.com.users.utils.Generator;
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,24 +25,28 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static autum.com.users.business.user.dto.UserDto.Status.BLOCKED;
 import static autum.com.users.business.user.dto.UserDto.Status.DEACTIVATED;
 
 @Service
 @AllArgsConstructor
+@Slf4j
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepo;
     private final PhotoStorageRepository photoStorage;
+    private final PhotoStorageProperties properties;
 
     private static final String EXTENSION = ".jpeg";
 
     @Override
     public UserDto getUserWithCount(String identifier) {
-        var user = userRepo.getUserWithSubsCount(identifier);
-        checkUser(user);
-        return user;
+        var dto = userRepo.getUserWithSubsCount(identifier);
+        checkUser(dto);
+        initAvatarUrl(dto);
+        return dto;
     }
 
     @Override
@@ -52,14 +58,21 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserListDto getUserListByName(String name, Pageable pageable) {
+        var list = userRepo.getUserListByName(name, pageable);
+        initAvatarUrlForList(list);
         return userRepo.getUserListByName(name, pageable);
+    }
+
+    private void initAvatarUrlForList(UserListDto dto) {
+        dto.getUsers().forEach(this::initAvatarUrl);
     }
 
     @Override
     public void createUser(CreateUserDto dto) {
         if (!userRepo.existsByEmail(dto.getEmail())) {
             var user = new UserDto(dto);
-            userRepo.saveUser(user);
+            user = userRepo.saveUser(user);
+            log.trace("User has been created with the uuid={}", user.getIdentifier());
         } else {
             throw new UserAlreadyExistsException();
         }
@@ -135,15 +148,19 @@ public class UserServiceImpl implements UserService {
     @Transactional
     @Override
     public void deleteAvatar(String userUuid) {
-        UserDto dto = userRepo.getUser(userUuid);
+        var dto = userRepo.getUser(userUuid);
         checkUser(dto);
+        var avatarName = dto.getAvatarName();
         dto.setAvatarName(null);
         dto = userRepo.saveUser(dto);
-        photoStorage.delete(dto.getIdentifier() + "/" + dto.getAvatarName());
+        photoStorage.delete(dto.getIdentifier() + "/" + avatarName);
     }
 
-    private String getPrefix(UserDto dto) {
-        return dto.getIdentifier() + "/";
+    private void initAvatarUrl(UserDto dto) {
+        if (dto.getAvatarName() != null) {
+            var path = properties.getBucket() + "/" + dto.getIdentifier() + "/" + dto.getAvatarName();
+            dto.setAvatarUrl(properties.getExternalHost() + path);
+        }
     }
 
     public void checkUser(UserDto user) {

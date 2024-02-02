@@ -9,6 +9,9 @@ spring:
 
 logging:
   level:
+    autum:
+      com:
+        users: TRACE
     org:
       springframework:
         web:
@@ -19,7 +22,7 @@ aws-storage:
   endpoint: http://localhost:9000/
   external-host: http://localhost:9000/
   singer: AWSS3V4SignerType
-  access-key: DBHWYWcE9NuNlTqp03B0
-  secret-key: 4OODI6oLBTguo8BTMe9yIThmuehtN0TI7o6o0C1Y
+  access-key: 93hpjtUjLN6cjj3llgGr
+  secret-key: MsXfYeRX8vgBAGsKKtY9CpvZFJiyuc8aTvbMx1s2
   region: rus
   bucket: user-photo
