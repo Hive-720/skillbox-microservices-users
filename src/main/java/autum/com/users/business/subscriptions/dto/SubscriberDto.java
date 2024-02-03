@@ -14,6 +14,7 @@ public class SubscriberDto {
     private String identifier;
     private String firstName;
     private String lastName;
+    private String avatarName;
     private String avatarUrl;
     private UserDto.Status status;
     private LocalDateTime subscribeAt;

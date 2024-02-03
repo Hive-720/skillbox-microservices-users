@@ -13,6 +13,7 @@ import autum.com.users.business.user.exception.UserDeactivatedException;
 import autum.com.users.business.user.exception.UserNotFoundException;
 import autum.com.users.business.user.persistance.UserRepository;
 import autum.com.users.persistence.user.UserRepositoryImpl;
+import autum.com.users.properties.PhotoStorageProperties;
 import autum.com.users.utils.DateUtil;
 import autum.com.users.utils.Generator;
 import mockit.Mock;
@@ -36,7 +37,17 @@ public class UserServiceTest {
         var userIdentifier = "123HTUIR324534DDDRTTE234523VRTEE";
 
         var userRepo = Mockito.mock(UserRepository.class);
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var userService = new UserServiceImpl(userRepo, null, properties);
+
+        var bucket = "user-photo";
+        var externalHost = "http://localhost:9000/";
+        var avatarName = "avatar_1.jpg";
+        Mockito.when(properties.getBucket())
+                .thenReturn(bucket);
+        Mockito.when(properties.getExternalHost())
+                .thenReturn(externalHost);
+        var avatarUrl = externalHost + bucket + "/" + userIdentifier + "/" + avatarName;
 
         var city = new CityDto();
         city.setName("London");
@@ -62,7 +73,8 @@ public class UserServiceTest {
                         .level(9)
                         .build())
         );
-        userDto.setAvatarName("avatar_1.jpg");
+        userDto.setAvatarName(avatarName);
+        userDto.setAvatarUrl(avatarUrl);
         userDto.setAbout("wtf");
         userDto.setCreatedAt(LocalDateTime.now());
         userDto.setSex(UserDto.Sex.MALE);
@@ -86,7 +98,17 @@ public class UserServiceTest {
         var userIdentifier = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
 
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var userService = new UserServiceImpl(userRepo, null, properties);
+
+        var bucket = "user-photo";
+        var externalHost = "http://localhost:9000/";
+        var avatarName = "avatar_1.jpg";
+        Mockito.when(properties.getBucket())
+                .thenReturn(bucket);
+        Mockito.when(properties.getExternalHost())
+                .thenReturn(externalHost);
+        var avatarUrl = externalHost + bucket + "/" + userIdentifier + "/" + avatarName;
 
         var city = new CityDto();
         city.setName("London");
@@ -112,7 +134,8 @@ public class UserServiceTest {
                         .level(9)
                         .build())
         );
-        userDto.setAvatarName("avatar_1.jpg");
+        userDto.setAvatarName(avatarName);
+        userDto.setAvatarUrl(avatarUrl);
         userDto.setAbout("wtf");
         userDto.setCreatedAt(LocalDateTime.now());
         userDto.setSex(UserDto.Sex.MALE);
@@ -135,7 +158,17 @@ public class UserServiceTest {
         var userIdentifier = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
 
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var userService = new UserServiceImpl(userRepo, null, properties);
+
+        var bucket = "user-photo";
+        var externalHost = "http://localhost:9000/";
+        var avatarName = "avatar_1.jpg";
+        Mockito.when(properties.getBucket())
+                .thenReturn(bucket);
+        Mockito.when(properties.getExternalHost())
+                .thenReturn(externalHost);
+        var avatarUrl = externalHost + bucket + "/" + userIdentifier + "/" + avatarName;
 
         var city = new CityDto();
         city.setName("London");
@@ -161,7 +194,8 @@ public class UserServiceTest {
                         .level(9)
                         .build())
         );
-        userDto.setAvatarName("avatar_1.jpg");
+        userDto.setAvatarName(avatarName);
+        userDto.setAvatarUrl(avatarUrl);
         userDto.setAbout("wtf");
         userDto.setCreatedAt(LocalDateTime.now());
         userDto.setDeactivatedAt(LocalDateTime.now());
@@ -184,7 +218,7 @@ public class UserServiceTest {
     public void getUser_notFound_Test() {
         var userIdentifier = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
-        UserService userService = new UserServiceImpl(userRepo, null);
+        UserService userService = new UserServiceImpl(userRepo, null, null);
 
         Mockito.when(userRepo.getUserWithSubsCount(userIdentifier))
                 .thenReturn(null);
@@ -199,7 +233,19 @@ public class UserServiceTest {
     public void getUserListByName() {
         var name = "Olgerd Ruyan";
         var userRepo = Mockito.mock(UserRepository.class);
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var userService = new UserServiceImpl(userRepo, null, properties);
+
+        var bucket = "user-photo";
+        var externalHost = "http://localhost:9000/";
+        var avatarName = "avatar_1.jpg";
+        Mockito.when(properties.getBucket())
+                .thenReturn(bucket);
+        Mockito.when(properties.getExternalHost())
+                .thenReturn(externalHost);
+        var userIdentifier = "123HTUIR324534DDDRTTE234523VRTEE";
+        var avatarUrl = externalHost + bucket + "/" + userIdentifier + "/" + avatarName;
+
         var pageable = PageRequest.of(0, 10);
 
         var city = new CityDto();
@@ -211,7 +257,7 @@ public class UserServiceTest {
 
         var user1 = new UserDto();
         user1.setId(1L);
-        user1.setIdentifier("123HTUIR324534DDDRTTE234523VRTEE");
+        user1.setIdentifier(userIdentifier);
         user1.setFirstName("Olgerd");
         user1.setLastName("Ruyan");
         user1.setMiddleName("Omen");
@@ -226,7 +272,8 @@ public class UserServiceTest {
                         .level(9)
                         .build())
         );
-        user1.setAvatarName("avatar_1.jpg");
+        user1.setAvatarName(avatarName);
+        user1.setAvatarUrl(avatarUrl);
         user1.setAbout("wtf");
         user1.setCreatedAt(LocalDateTime.now());
         user1.setSex(UserDto.Sex.MALE);
@@ -252,7 +299,8 @@ public class UserServiceTest {
     public void getUserListByName_empty() {
         var name = "Olgerd Ruyan";
         var userRepo = Mockito.mock(UserRepository.class);
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var userService = new UserServiceImpl(userRepo, null, null);
+
         var pageable = PageRequest.of(0, 10);
 
         var expendedResult = UserListDto.builder()
@@ -293,7 +341,7 @@ public class UserServiceTest {
             }
         };
 
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var userService = new UserServiceImpl(userRepo, null, null);
 
         Mockito.when(userRepo.existsByEmail(email))
                 .thenReturn(false);
@@ -348,7 +396,7 @@ public class UserServiceTest {
         var time = LocalDateTime.now();
         var email = "email@gmail.com";
         var userRepo = Mockito.mock(UserRepository.class);
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var userService = new UserServiceImpl(userRepo, null, null);
 
         Mockito.when(userRepo.existsByEmail(email))
                 .thenReturn(true);
@@ -375,7 +423,7 @@ public class UserServiceTest {
         var userIdentifier = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepositoryImpl.class);
 
-        var userService = new UserServiceImpl(userRepo, null);
+        var userService = new UserServiceImpl(userRepo, null, null);
 
         var city = new CityDto();
         city.setName("London");
@@ -443,7 +491,7 @@ public class UserServiceTest {
         var userIdentifier = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
 
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var userService = new UserServiceImpl(userRepo, null, null);
 
         var city = new CityDto();
         city.setName("London");
@@ -508,7 +556,7 @@ public class UserServiceTest {
         var userIdentifier = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
 
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var userService = new UserServiceImpl(userRepo, null, null);
 
         var time = LocalDateTime.now();
         new MockUp<DateUtil>() {
@@ -577,7 +625,7 @@ public class UserServiceTest {
         var userIdentifier = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
 
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var userService = new UserServiceImpl(userRepo, null, null);
 
         var city = new CityDto();
         city.setName("London");
@@ -616,7 +664,7 @@ public class UserServiceTest {
         var userIdentifier = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
 
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var userService = new UserServiceImpl(userRepo, null, null);
 
         var city = new CityDto();
         city.setName("London");
@@ -655,7 +703,7 @@ public class UserServiceTest {
     public void deactivateUser_null() {
         var userIdentifier = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
-        UserService userService = new UserServiceImpl(userRepo, null);
+        UserService userService = new UserServiceImpl(userRepo, null, null);
 
         Mockito.when(userRepo.getUser(userIdentifier))
                 .thenReturn(null);
@@ -670,7 +718,20 @@ public class UserServiceTest {
     public void getActiveUserList() {
         var userRepo = Mockito.mock(UserRepository.class);
 
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var userService = new UserServiceImpl(userRepo, null, properties);
+
+        var bucket = "user-photo";
+        var externalHost = "http://localhost:9000/";
+        var avatarName = "avatar_1.jpg";
+        Mockito.when(properties.getBucket())
+                .thenReturn(bucket);
+        Mockito.when(properties.getExternalHost())
+                .thenReturn(externalHost);
+        var userIdentifier1 = "123HTUIR324534DDDRTTE234523VRTEE";
+        var userIdentifier2 = "GUTIREDFVCX546785FGHYR56744FRTEW";
+        var avatarUrl1 = externalHost + bucket + "/" + userIdentifier1 + "/" + avatarName;
+        var avatarUrl2 = externalHost + bucket + "/" + userIdentifier2 + "/" + avatarName;
 
         var city = new CityDto();
         city.setName("London");
@@ -681,14 +742,15 @@ public class UserServiceTest {
 
         var userDto = new UserDto();
         userDto.setId(1L);
-        userDto.setIdentifier("123HTUIR324534DDDRTTE234523VRTEE");
+        userDto.setIdentifier(userIdentifier1);
         userDto.setFirstName("Olgerd");
         userDto.setLastName("Ruyan");
         userDto.setMiddleName("Omen");
         userDto.setMsisdn("375291467890");
         userDto.setEmail("email@gmail.com");
         userDto.setCity(city);
-        userDto.setAvatarName("avatar_1.jpg");
+        userDto.setAvatarName(avatarName);
+        userDto.setAvatarUrl(avatarUrl1);
         userDto.setAbout("wtf");
         userDto.setCreatedAt(LocalDateTime.now());
         userDto.setSex(UserDto.Sex.MALE);
@@ -697,14 +759,15 @@ public class UserServiceTest {
 
         var userDto1 = new UserDto();
         userDto1.setId(1L);
-        userDto1.setIdentifier("GUTIREDFVCX546785FGHYR56744FRTEW");
+        userDto1.setIdentifier(userIdentifier2);
         userDto1.setFirstName("Olgerd");
         userDto1.setLastName("Ruyan");
         userDto1.setMiddleName("Omen");
         userDto1.setMsisdn("375291467890");
         userDto1.setEmail("email@gmail.com");
         userDto1.setCity(city);
-        userDto1.setAvatarName("avatar_1.jpg");
+        userDto1.setAvatarName(avatarName);
+        userDto1.setAvatarUrl(avatarUrl2);
         userDto1.setAbout("wtf");
         userDto1.setCreatedAt(LocalDateTime.now());
         userDto1.setSex(UserDto.Sex.MALE);
@@ -729,7 +792,20 @@ public class UserServiceTest {
     @Test
     public void getActiveUserList_one_deactivated() {
         var userRepo = Mockito.mock(UserRepository.class);
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var userService = new UserServiceImpl(userRepo, null, properties);
+
+        var bucket = "user-photo";
+        var externalHost = "http://localhost:9000/";
+        var avatarName = "avatar_1.jpg";
+        Mockito.when(properties.getBucket())
+                .thenReturn(bucket);
+        Mockito.when(properties.getExternalHost())
+                .thenReturn(externalHost);
+        var userIdentifier1 = "123HTUIR324534DDDRTTE234523VRTEE";
+        var userIdentifier2 = "GUTIREDFVCX546785FGHYR56744FRTEW";
+        var avatarUrl1 = externalHost + bucket + "/" + userIdentifier1 + "/" + avatarName;
+        var avatarUrl2 = externalHost + bucket + "/" + userIdentifier2 + "/" + avatarName;
 
         var city = new CityDto();
         city.setName("London");
@@ -740,14 +816,15 @@ public class UserServiceTest {
 
         var userDto = new UserDto();
         userDto.setId(1L);
-        userDto.setIdentifier("123HTUIR324534DDDRTTE234523VRTEE");
+        userDto.setIdentifier(userIdentifier1);
         userDto.setFirstName("Olgerd");
         userDto.setLastName("Ruyan");
         userDto.setMiddleName("Omen");
         userDto.setMsisdn("375291467890");
         userDto.setEmail("email@gmail.com");
         userDto.setCity(city);
-        userDto.setAvatarName("avatar_1.jpg");
+        userDto.setAvatarName(avatarName);
+        userDto.setAvatarUrl(avatarUrl1);
         userDto.setAbout("wtf");
         userDto.setCreatedAt(LocalDateTime.now());
         userDto.setSex(UserDto.Sex.MALE);
@@ -756,14 +833,15 @@ public class UserServiceTest {
 
         var userDto1 = new UserDto();
         userDto1.setId(1L);
-        userDto1.setIdentifier("GUTIREDFVCX546785FGHYR56744FRTEW");
+        userDto1.setIdentifier(userIdentifier2);
         userDto1.setFirstName("Olgerd");
         userDto1.setLastName("Ruyan");
         userDto1.setMiddleName("Omen");
         userDto1.setMsisdn("375291467890");
         userDto1.setEmail("email@gmail.com");
         userDto1.setCity(city);
-        userDto1.setAvatarName("avatar_1.jpg");
+        userDto1.setAvatarName(avatarName);
+        userDto1.setAvatarUrl(avatarUrl2);
         userDto1.setAbout("wtf");
         userDto1.setCreatedAt(LocalDateTime.now());
         userDto1.setSex(UserDto.Sex.MALE);
@@ -788,7 +866,7 @@ public class UserServiceTest {
     @Test
     public void getActiveUserList_one_blocked() {
         var userRepo = Mockito.mock(UserRepository.class);
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var userService = new UserServiceImpl(userRepo, null, null);
 
         var city = new CityDto();
         city.setName("London");
@@ -847,7 +925,9 @@ public class UserServiceTest {
     public void getActiveUserList_return_one() {
         var userRepo = Mockito.mock(UserRepository.class);
 
-        UserService userService = new UserServiceImpl(userRepo, null);
+        var userService = new UserServiceImpl(userRepo, null, null);
+
+        //TODO moc properties;
 
         var city = new CityDto();
         city.setName("London");

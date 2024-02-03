@@ -8,6 +8,7 @@ import autum.com.users.business.subscriptions.exception.UserNotSubscribedExcepti
 import autum.com.users.business.subscriptions.persistance.SubscriptionRepository;
 import autum.com.users.business.user.UserService;
 import autum.com.users.business.user.dto.UserDto;
+import autum.com.users.properties.PhotoStorageProperties;
 import autum.com.users.utils.DateUtil;
 import mockit.Mock;
 import mockit.MockUp;
@@ -41,7 +42,7 @@ public class SubscribeServiceTest {
 
         var subscriptionRepo = Mockito.mock(SubscriptionRepository.class);
         var userService = Mockito.mock(UserService.class);
-        SubscribeService subscribeService = new SubscribeServiceImpl(subscriptionRepo, userService);
+        SubscribeService subscribeService = new SubscribeServiceImpl(subscriptionRepo, null, userService);
 
         var city = new CityDto();
         city.setName("London");
@@ -109,7 +110,7 @@ public class SubscribeServiceTest {
 
         var subscriptionRepo = Mockito.mock(SubscriptionRepository.class);
         var userService = Mockito.mock(UserService.class);
-        SubscribeService subscribeService = new SubscribeServiceImpl(subscriptionRepo, userService);
+        SubscribeService subscribeService = new SubscribeServiceImpl(subscriptionRepo, null, userService);
 
         var city = new CityDto();
         city.setName("London");
@@ -172,7 +173,7 @@ public class SubscribeServiceTest {
         var subscriptionRepo = Mockito.mock(SubscriptionRepository.class);
 
         var userService = Mockito.mock(UserService.class);
-        SubscribeService subscribeService = new SubscribeServiceImpl(subscriptionRepo, userService);
+        SubscribeService subscribeService = new SubscribeServiceImpl(subscriptionRepo, null, userService);
 
         var city = new CityDto();
         city.setName("London");
@@ -231,10 +232,23 @@ public class SubscribeServiceTest {
     void getSubscribers() {
         var identifier = "IFRTYERT456743VBHGTY876DRET678OI";
         var subscriptionRepo = Mockito.mock(SubscriptionRepository.class);
+        var properties = Mockito.mock(PhotoStorageProperties.class);
         var userService = Mockito.mock(UserService.class);
         var pageable = PageRequest.of(0, 10);
 
-        SubscribeService subscribeService = new SubscribeServiceImpl(subscriptionRepo, userService);
+        SubscribeService subscribeService = new SubscribeServiceImpl(subscriptionRepo, properties, userService);
+
+        var bucket = "user-photo";
+        var externalHost = "http://localhost:9000/";
+        var avatarName = "avatar_1.jpg";
+        Mockito.when(properties.getBucket())
+                .thenReturn(bucket);
+        Mockito.when(properties.getExternalHost())
+                .thenReturn(externalHost);
+        var subscrIdentifier1 = "FGHTYREITO345678VCDFRE456GHYTO90";
+        var subscrIdentifier2 = "111TYREITO345678VCDFRE456GHYTO90";
+        var avatarUrl1 = externalHost + bucket + "/" + subscrIdentifier1 + "/" + avatarName;
+        var avatarUrl2 = externalHost + bucket + "/" + subscrIdentifier2 + "/" + avatarName;
 
         var city = new CityDto();
         city.setName("London");
@@ -252,7 +266,7 @@ public class SubscribeServiceTest {
         userDto.setMsisdn("375291467890");
         userDto.setEmail("email@gmail.com");
         userDto.setCity(city);
-        userDto.setAvatarName("http://avatars.com/avatar_1.jpg");
+        userDto.setAvatarName(avatarName);
         userDto.setAbout("wtf");
         userDto.setCreatedAt(LocalDateTime.now());
         userDto.setSex(UserDto.Sex.MALE);
@@ -266,7 +280,8 @@ public class SubscribeServiceTest {
         subscriber1.setId(1L);
         subscriber1.setFirstName("Ony");
         subscriber1.setLastName("Ty");
-        subscriber1.setIdentifier("FGHTYREITO345678VCDFRE456GHYTO90");
+        subscriber1.setAvatarName(avatarName);
+        subscriber1.setIdentifier(subscrIdentifier1);
         subscriber1.setStatus(UserDto.Status.ACTIVE);
         subscriber1.setState(SubscriberDto.State.SUBSCRIBE);
 
@@ -274,15 +289,36 @@ public class SubscribeServiceTest {
         subscriber2.setId(2L);
         subscriber2.setFirstName("Odin");
         subscriber2.setLastName("Tyr");
-        subscriber2.setIdentifier("111TYREITO345678VCDFRE456GHYTO90");
+        subscriber2.setAvatarName(avatarName);
+        subscriber2.setIdentifier(subscrIdentifier2);
         subscriber2.setStatus(UserDto.Status.ACTIVE);
         subscriber2.setState(SubscriberDto.State.SUBSCRIBE);
 
         Mockito.when(subscriptionRepo.getSubscribers(1L, pageable))
                 .thenReturn(List.of(subscriber1, subscriber2));
 
+        var subscriberResult1 = new SubscriberDto();
+        subscriberResult1.setId(1L);
+        subscriberResult1.setFirstName("Ony");
+        subscriberResult1.setLastName("Ty");
+        subscriberResult1.setAvatarName(avatarName);
+        subscriberResult1.setAvatarUrl(avatarUrl1);
+        subscriberResult1.setIdentifier(subscrIdentifier1);
+        subscriberResult1.setStatus(UserDto.Status.ACTIVE);
+        subscriberResult1.setState(SubscriberDto.State.SUBSCRIBE);
+
+        var subscriberResult2 = new SubscriberDto();
+        subscriberResult2.setId(2L);
+        subscriberResult2.setFirstName("Odin");
+        subscriberResult2.setLastName("Tyr");
+        subscriberResult2.setAvatarName(avatarName);
+        subscriberResult2.setAvatarUrl(avatarUrl2);
+        subscriberResult2.setIdentifier(subscrIdentifier2);
+        subscriberResult2.setStatus(UserDto.Status.ACTIVE);
+        subscriberResult2.setState(SubscriberDto.State.SUBSCRIBE);
+
         var result = subscribeService.getSubscribers(identifier, pageable);
-        assertEquals(List.of(subscriber1, subscriber2), result);
+        assertEquals(List.of(subscriberResult1, subscriberResult2), result);
 
         Mockito.verify(userService, Mockito.times(1))
                 .getUser(identifier);
@@ -298,7 +334,7 @@ public class SubscribeServiceTest {
 
         var pageable = PageRequest.of(0, 10);
 
-        SubscribeService subscribeService = new SubscribeServiceImpl(subscriptionRepo, userService);
+        SubscribeService subscribeService = new SubscribeServiceImpl(subscriptionRepo, null, userService);
 
         var city = new CityDto();
         city.setName("London");

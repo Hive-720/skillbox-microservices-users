@@ -25,7 +25,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 import static autum.com.users.business.user.dto.UserDto.Status.BLOCKED;
 import static autum.com.users.business.user.dto.UserDto.Status.DEACTIVATED;
@@ -60,7 +59,7 @@ public class UserServiceImpl implements UserService {
     public UserListDto getUserListByName(String name, Pageable pageable) {
         var list = userRepo.getUserListByName(name, pageable);
         initAvatarUrlForList(list);
-        return userRepo.getUserListByName(name, pageable);
+        return list;
     }
 
     private void initAvatarUrlForList(UserListDto dto) {

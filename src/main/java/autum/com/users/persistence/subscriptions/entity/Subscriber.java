@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "subscriptions")
+//TODO рассмотреть удаление этой сущности и использование User
 public class Subscriber {
 
     @Id
@@ -17,7 +18,7 @@ public class Subscriber {
     private String identifier;
     private String firstName;
     private String lastName;
-    private String avatarUrl;
+    private String avatarName;
     private Integer status;
     private LocalDateTime subscribeAt;
     private LocalDateTime unsubscribeAt;

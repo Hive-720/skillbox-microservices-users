@@ -34,7 +34,7 @@ public class SubscriptionsTest {
         subscription.setIdentifier("FGTRUITIUY78567VCFDE456OPIU678FG");
         subscription.setFirstName("Olgerd");
         subscription.setLastName("Ryi");
-        subscription.setAvatarUrl("https://patykids.ru/samye-krutye-avy-top-260-b991ae9.jpg");
+        subscription.setAvatarName("samye-krutye-avy-top-260-b991ae9.jpg");
         subscription.setStatus(1);
         subscription.setState(1);
         subscription.setSubscribeAt(LocalDateTime.now());
@@ -44,7 +44,7 @@ public class SubscriptionsTest {
         subscription2.setIdentifier("111RUITIUY78567VCFDE456OPIU678FG");
         subscription2.setFirstName("Olg");
         subscription2.setLastName("Ryir");
-        subscription2.setAvatarUrl("https://patykids.ru/samye-krutye.jpg");
+        subscription2.setAvatarName("samye-krutye.jpg");
         subscription2.setStatus(1);
         subscription2.setState(1);
         subscription2.setSubscribeAt(LocalDateTime.now());
@@ -59,7 +59,7 @@ public class SubscriptionsTest {
         subscriptionDto.setIdentifier("FGTRUITIUY78567VCFDE456OPIU678FG");
         subscriptionDto.setFirstName("Olgerd");
         subscriptionDto.setLastName("Ryi");
-        subscriptionDto.setAvatarUrl("https://patykids.ru/samye-krutye-avy-top-260-b991ae9.jpg");
+        subscriptionDto.setAvatarName("samye-krutye-avy-top-260-b991ae9.jpg");
         subscriptionDto.setStatus(UserDto.Status.ACTIVE);
         subscriptionDto.setState(SubscriberDto.State.SUBSCRIBE);
         subscriptionDto.setSubscribeAt(LocalDateTime.now());
@@ -72,7 +72,7 @@ public class SubscriptionsTest {
         subscription2Dto.setIdentifier("111RUITIUY78567VCFDE456OPIU678FG");
         subscription2Dto.setFirstName("Olg");
         subscription2Dto.setLastName("Ryir");
-        subscription2Dto.setAvatarUrl("https://patykids.ru/samye-krutye.jpg");
+        subscription2Dto.setAvatarName("samye-krutye.jpg");
         subscription2Dto.setStatus(UserDto.Status.ACTIVE);
         subscription2Dto.setState(SubscriberDto.State.SUBSCRIBE);
         subscription2Dto.setSubscribeAt(LocalDateTime.now());
@@ -107,7 +107,7 @@ public class SubscriptionsTest {
         subscriber.setIdentifier("FGTRUITIUY78567VCFDE456OPIU678FG");
         subscriber.setFirstName("Olgerd");
         subscriber.setLastName("Ryi");
-        subscriber.setAvatarUrl("https://patykids.ru/samye-krutye-avy-top-260-b991ae9.jpg");
+        subscriber.setAvatarName("samye-krutye-avy-top-260-b991ae9.jpg");
         subscriber.setStatus(1);
         subscriber.setState(1);
         subscriber.setSubscribeAt(LocalDateTime.now());
@@ -117,7 +117,7 @@ public class SubscriptionsTest {
         subscriber2.setIdentifier("111RUITIUY78567VCFDE456OPIU678FG");
         subscriber2.setFirstName("Olg");
         subscriber2.setLastName("Ryir");
-        subscriber2.setAvatarUrl("https://patykids.ru/samye-krutye.jpg");
+        subscriber2.setAvatarName("samye-krutye.jpg");
         subscriber2.setStatus(1);
         subscriber2.setState(1);
         subscriber2.setSubscribeAt(LocalDateTime.now());
@@ -132,7 +132,7 @@ public class SubscriptionsTest {
         subscriberDto.setIdentifier("FGTRUITIUY78567VCFDE456OPIU678FG");
         subscriberDto.setFirstName("Olgerd");
         subscriberDto.setLastName("Ryi");
-        subscriberDto.setAvatarUrl("https://patykids.ru/samye-krutye-avy-top-260-b991ae9.jpg");
+        subscriberDto.setAvatarName("samye-krutye-avy-top-260-b991ae9.jpg");
         subscriberDto.setStatus(UserDto.Status.ACTIVE);
         subscriberDto.setState(SubscriberDto.State.SUBSCRIBE);
         subscriberDto.setSubscribeAt(LocalDateTime.now());

@@ -14,13 +14,13 @@ import java.time.LocalDateTime;
 @Service
 public interface SubscriptionRepositoryDb extends PagingAndSortingRepository<Subscriber, Long> {
 
-    @Query(value = "SELECT subscriptions.*, u.identifier, u.first_name, u.last_name, u.status, u.avatar_url " +
+    @Query(value = "SELECT subscriptions.*, u.identifier, u.first_name, u.last_name, u.status, u.avatar_name " +
             "FROM subscriptions AS subscriptions " +
             "LEFT JOIN users AS u ON subscriptions.to_user_id = u.id " +
             "WHERE subscriptions.user_id = :userId AND state = 1", nativeQuery = true)
     Page<Subscriber> findAllSubscription(Long userId, Pageable pageable);
 
-    @Query(value = "SELECT subscribers.*, u.identifier, u.first_name, u.last_name, u.status, u.avatar_url " +
+    @Query(value = "SELECT subscribers.*, u.identifier, u.first_name, u.last_name, u.status, u.avatar_name " +
             "FROM subscriptions AS subscribers " +
             "LEFT JOIN users AS u ON subscribers.user_id = u.id " +
             "WHERE subscribers.to_user_id = :toUserId AND state = 1", nativeQuery = true)
