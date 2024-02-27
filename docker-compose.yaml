@@ -82,6 +82,58 @@ services:
     ports:
       - 9411:9411
 
+  keycloak:
+    container_name: USER_SERVICE_KEYCLOAK
+    image: quay.io/keycloak/keycloak:23.0.7
+    environment:
+      KC_DB: postgres
+      KC_DB_URL_HOST: db-postgres_keycloak
+      KC_DB_URL_DATABASE: keycloak
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KC_DB_USERNAME: ${POSTGRES_USER}
+      KC_DB_SCHEMA: public
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/keycloak-crt.pem
+      KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/keycloak-key.pem
+    ports:
+      - 8403:8443
+    depends_on:
+      db-postgres_keycloak:
+        condition: service_healthy
+    volumes:
+      - ./keycloak-test-crt.pem:/opt/keycloak/keycloak-crt.pem
+      - ./keycloak-test-key.pem:/opt/keycloak/keycloak-key.pem
+      - ./keycloak-social-network-realm.json:/opt/keycloak/keycloak-social-network-realm.json
+    networks:
+      - keycloak_network
+    command:
+      - "-Dkeycloak.migration.action=import"
+      - "-Dkeycloak.migration.provider=dir"
+      - "-Dkeycloak.migration.dir=/opt/keycloak"
+      - "start-dev"
+
+  db-postgres_keycloak:
+    container_name: POSTGRES_KEYCLOAK
+    image: postgres:16.0
+    healthcheck:
+      test: "exit 0"
+    ports:
+      - 5439:5432
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: ${POSTGRES_USER}
+    volumes:
+      - pg_keycloak_data:/var/lib/postgresql/data
+    networks:
+      - keycloak_network
+
+
 volumes:
   photo_data:
   pgadmin_data:
+  pg_keycloak_data:
+
+networks:
+  keycloak_network:
