@@ -1,15 +1,22 @@
+server:
+  ssl:
+    key-alias: root
+    key-store: classpath:keystore.jks
+    key-store-password: secret
+    key-store-type: jks
+
 spring:
   data:
     jpa:
       repositories:
         enabled: true
   datasource:
-    url: jdbc:postgresql://localhost:5432/Users?currentSchema=users_scheme
+    url: jdbc:postgresql://localhost:5433/Users?currentSchema=users_scheme
     username: postgres
     password: 123
     driver-class-name: org.postgresql.Driver
   liquibase:
-    url: jdbc:postgresql://localhost:5432/Users?currentSchema=users_scheme
+    url: jdbc:postgresql://localhost:5433/Users?currentSchema=users_scheme
     user: postgres
     password: 123
     driver-class-name: org.postgresql.Driver
