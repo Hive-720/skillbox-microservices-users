@@ -26,7 +26,7 @@ class CityServiceTest {
         var expectedCity = new CityDto();
         expectedCity.setName("London");
         expectedCity.setCountry("UK");
-        expectedCity.setIdentifier("GHFRUT75324CVBN23534JGJDFH756456");
+        expectedCity.setUuid("GHFRUT75324CVBN23534JGJDFH756456");
         expectedCity.setRegion("Greater London");
         expectedCity.setId(1L);
         var expectedCities = List.of(expectedCity);
@@ -63,23 +63,23 @@ class CityServiceTest {
         var cityRepository = Mockito.mock(CityRepository.class);
         CityService cityService = new CityServiceImpl(cityRepository);
 
-        var identifier = "GHFRUT75324CVBN23534JGJDFH756456";
+        var uuid = "GHFRUT75324CVBN23534JGJDFH756456";
 
         var expectedCity = new CityDto();
         expectedCity.setName("London");
         expectedCity.setCountry("UK");
-        expectedCity.setIdentifier(identifier);
+        expectedCity.setUuid(uuid);
         expectedCity.setRegion("Greater London");
         expectedCity.setId(1L);
 
-        Mockito.when(cityRepository.getCity(identifier))
+        Mockito.when(cityRepository.getCity(uuid))
                 .thenReturn(expectedCity);
 
-        var result = cityService.getCity(identifier);
+        var result = cityService.getCity(uuid);
         assertEquals(expectedCity, result);
 
         Mockito.verify(cityRepository, Mockito.times(1))
-                .getCity(identifier);
+                .getCity(uuid);
     }
 
     @Test
@@ -87,14 +87,14 @@ class CityServiceTest {
         var cityRepository = Mockito.mock(CityRepository.class);
         CityService cityService = new CityServiceImpl(cityRepository);
 
-        var identifier = "GHFRUT75324CVBN23534JGJDFH756456";
+        var uuid = "GHFRUT75324CVBN23534JGJDFH756456";
 
-        Mockito.when(cityRepository.getCity(identifier))
+        Mockito.when(cityRepository.getCity(uuid))
                 .thenReturn(null);
 
-        assertThrows(CityNotFountException.class, () -> cityService.getCity(identifier));
+        assertThrows(CityNotFountException.class, () -> cityService.getCity(uuid));
 
         Mockito.verify(cityRepository, Mockito.times(1))
-                .getCity(identifier);
+                .getCity(uuid);
     }
 }

@@ -9,6 +9,6 @@ public interface CityService {
 
     List<CityDto> findCityByName(String name, Pageable pageable);
 
-    CityDto getCity(String identifier);
+    CityDto getCity(String uuid);
 
 }

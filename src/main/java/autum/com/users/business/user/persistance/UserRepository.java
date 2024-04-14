@@ -3,21 +3,37 @@ package autum.com.users.business.user.persistance;
 import autum.com.users.business.user.dto.UserDto;
 import autum.com.users.business.user.dto.UserListDto;
 import org.springframework.data.domain.Pageable;
+import org.apache.commons.lang3.tuple.Pair;
 
-import java.util.List;
-import java.util.Set;
 
 public interface UserRepository {
 
-    UserDto getUser(String identifier);
+    UserDto getUser(String uuid);
+
+    UserDto getUserByLogin(String login);
+
+    boolean existsByLoginOrEmail(String login, String email);
 
     UserListDto getUserListByName(String name, Pageable pageable);
 
-    UserDto getUserWithSubsCount(String identifier);
+    UserDto getUserWithSubsCount(String uuid);
 
-    boolean existsByEmail(String email);
+    UserDto getUserWithSubsCountByLogin(String login);
 
     UserDto saveUser(UserDto dto);
 
-    List<UserDto> getUserListByIdentifier(Set<String> identifiers);
+    /**
+     * @return pair, left -> login, right -> uuid
+     */
+    Pair<UserDto, UserDto> getUserPairByLoginOrUuid(String login, String uuid);
+
+    UserListDto getSubscriptions(Long userId, Pageable pageable);
+
+    UserListDto getSubscribers(Long userId, Pageable pageable);
+
+    boolean hasSubscribe(long id, long targetId);
+
+    void subscribe(long id, long targetId);
+
+    void unsubscribe(long id, long targetId);
 }

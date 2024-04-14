@@ -19,7 +19,7 @@ public class City {
     @Id
     @GeneratedValue(strategy = IDENTITY)
     private Long id;
-    private String identifier;
+    private String uuid;
     private String name;
     private String region;
     private String country;

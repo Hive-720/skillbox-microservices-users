@@ -8,7 +8,7 @@
             <column name="id" type="BIGINT" autoIncrement="true">
                 <constraints primaryKey="true"/>
             </column>
-            <column name="identifier" type="varchar(50)">
+            <column name="uuid" type="varchar(50)">
                 <constraints nullable="false" unique="true"/>
             </column>
             <column name="first_name" type="varchar(256)">
@@ -22,8 +22,11 @@
             <column name="msisdn" type="varchar(50)">
                 <constraints unique="true"/>
             </column>
+            <column name="login" type="varchar(256)">
+                <constraints unique="true" nullable="false"/>
+            </column>
             <column name="email" type="varchar(320)">
-                <constraints nullable="false"/>
+                <constraints unique="true" nullable="false"/>
             </column>
             <column name="avatar_name" type="varchar(2000)"/>
             <column name="city_id" type="bigint">
@@ -43,8 +46,11 @@
             <column name="deactivated_at" type="TIMESTAMP"/>
         </createTable>
 
-        <createIndex tableName="users" indexName="users_identifier_idx">
-            <column name="identifier"/>
+        <createIndex tableName="users" indexName="users_uuid_idx">
+            <column name="uuid"/>
+        </createIndex>
+        <createIndex tableName="users" indexName="users_login_idx">
+            <column name="login"/>
         </createIndex>
     </changeSet>
 </databaseChangeLog>

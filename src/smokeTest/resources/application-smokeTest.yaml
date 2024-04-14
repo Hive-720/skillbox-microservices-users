@@ -1,3 +1,10 @@
+server:
+  ssl:
+    key-alias: users_service
+    key-store: classpath:users-keystore.jks
+    key-store-password: secret
+    key-store-type: jks
+
 spring:
   data:
     jpa:

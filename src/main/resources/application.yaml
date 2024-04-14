@@ -6,6 +6,11 @@ spring:
     active: dev
   application:
     name: users-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://localhost:8403/realms/social-network-app
 
 logging:
   level:
@@ -19,10 +24,11 @@ logging:
             CommonsRequestLoggingFilter: DEBUG
 
 aws-storage:
-  endpoint: http://localhost:9000/
-  external-host: http://localhost:9000/
+  endpoint: https://localhost:9000/
+  external-host: https://localhost:9000/
   singer: AWSS3V4SignerType
   access-key: 93hpjtUjLN6cjj3llgGr
   secret-key: MsXfYeRX8vgBAGsKKtY9CpvZFJiyuc8aTvbMx1s2
   region: rus
   bucket: user-photo
+  protocol: HTTPS

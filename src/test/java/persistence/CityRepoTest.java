@@ -22,24 +22,24 @@ public class CityRepoTest {
 
     @Test
     public void getCity() {
-        var identifier = "1234FGTRIOER5678VBNFJDRT4567OPIR";
+        var uuid = "1234FGTRIOER5678VBNFJDRT4567OPIR";
         var repo = Mockito.mock(CityRepositoryDb.class);
         var mapper = Mockito.mock(Mapper.class);
         CityRepository cityRepository = new CityRepositoryImpl(repo, mapper);
 
         var city = new City();
         city.setId(1L);
-        city.setIdentifier(identifier);
+        city.setUuid(uuid);
         city.setName("London");
         city.setRegion("Greater London");
         city.setCountry("UK");
 
-        Mockito.when(repo.findByIdentifier(identifier))
+        Mockito.when(repo.findByUuid(uuid))
                 .thenReturn(city);
 
         var cityDto = new CityDto();
         cityDto.setId(city.getId());
-        cityDto.setIdentifier(identifier);
+        cityDto.setUuid(uuid);
         cityDto.setCountry(city.getCountry());
         cityDto.setName(city.getName());
         cityDto.setRegion(city.getRegion());
@@ -47,32 +47,32 @@ public class CityRepoTest {
         Mockito.when(mapper.map(city, CityDto.class))
                 .thenReturn(cityDto);
 
-        var result = cityRepository.getCity(identifier);
+        var result = cityRepository.getCity(uuid);
         assertEquals(cityDto, result);
 
         Mockito.verify(repo, Mockito.times(1))
-                .findByIdentifier(identifier);
+                .findByUuid(uuid);
         Mockito.verify(mapper, Mockito.times(1))
                 .map(city, CityDto.class);
     }
 
     @Test
     public void getCity_null() {
-        var identifier = "1234FGTRIOER5678VBNFJDRT4567OPIR";
+        var uuid = "1234FGTRIOER5678VBNFJDRT4567OPIR";
         var repo = Mockito.mock(CityRepositoryDb.class);
         var mapper = Mockito.mock(Mapper.class);
         CityRepository cityRepository = new CityRepositoryImpl(repo, mapper);
 
-        Mockito.when(repo.findByIdentifier(identifier))
+        Mockito.when(repo.findByUuid(uuid))
                 .thenReturn(null);
         Mockito.when(mapper.map(null, CityDto.class))
                 .thenReturn(null);
 
-        var result = cityRepository.getCity(identifier);
+        var result = cityRepository.getCity(uuid);
         assertNull(result);
 
         Mockito.verify(repo, Mockito.times(1))
-                .findByIdentifier(identifier);
+                .findByUuid(uuid);
         Mockito.verify(mapper, Mockito.times(1))
                 .map(null, CityDto.class);
     }
@@ -89,7 +89,7 @@ public class CityRepoTest {
 
         var city = new City();
         city.setId(1L);
-        city.setIdentifier("1234FGTRIOER5678VBNFJDRT4567OPIR");
+        city.setUuid("1234FGTRIOER5678VBNFJDRT4567OPIR");
         city.setName("London");
         city.setRegion("Greater London");
         city.setCountry("UK");
@@ -101,7 +101,7 @@ public class CityRepoTest {
 
         var cityDto = new CityDto();
         cityDto.setId(city.getId());
-        cityDto.setIdentifier(city.getIdentifier());
+        cityDto.setUuid(city.getUuid());
         cityDto.setCountry(city.getCountry());
         cityDto.setName(city.getName());
         cityDto.setRegion(city.getRegion());
@@ -141,5 +141,4 @@ public class CityRepoTest {
         Mockito.verify(mapper, Mockito.times(0))
                 .map(any(), any());
     }
-
 }

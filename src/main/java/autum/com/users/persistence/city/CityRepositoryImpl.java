@@ -19,8 +19,8 @@ public class CityRepositoryImpl implements CityRepository {
     private final Mapper mapper;
 
     @Override
-    public CityDto getCity(String identifier) {
-       var city = cityRepositoryDb.findByIdentifier(identifier);
+    public CityDto getCity(String uuid) {
+       var city = cityRepositoryDb.findByUuid(uuid);
         return mapper.map(city, CityDto.class);
     }
 

@@ -13,6 +13,6 @@ public interface CityRepositoryDb extends PagingAndSortingRepository<City, Long>
     @Query(value = "SELECT * FROM cities WHERE name ILIKE CONCAT('%',:name,'%')", nativeQuery = true)
     Page<City> findAllByNameLike(String name, Pageable pageable);
 
-    City findByIdentifier(String identifier);
+    City findByUuid(String uuid);
 
 }

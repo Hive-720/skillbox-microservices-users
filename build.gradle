@@ -59,6 +59,14 @@ dependencyManagement {
     }
 }
 
+bootRun {
+    jvmArgs = [
+            "-Djavax.net.ssl.trustStore=truststore.jks",
+            "-Djavax.net.ssl.trustStorePassword=secret"
+    ]
+}
+
+
 dependencies {
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
@@ -68,12 +76,19 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+
     testImplementation "org.jmockit:jmockit:$jmockitVersion"
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testImplementation 'org.junit.jupiter:junit-jupiter:5.9.2'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.2'
     testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.9.2'
     testImplementation 'org.testcontainers:postgresql:1.17.6'
+    testImplementation 'com.github.dasniko:testcontainers-keycloak:2.6.0'
+//    testImplementation 'org.testcontainers:junit-jupiter:1.19.7'
+
     runtimeOnly 'org.postgresql:postgresql'
     implementation 'org.liquibase:liquibase-core'
     implementation 'org.springdoc:springdoc-openapi-ui:1.7.0'
@@ -117,7 +132,11 @@ tasks.named('test') {
 
 tasks.named('integrationTest') {
     doFirst {
-        jvmArgs "-Dspring.profiles.active=integ"
+        jvmArgs = [
+                "-Dspring.profiles.active=integ",
+                "-Djavax.net.ssl.trustStore=truststore.jks",
+                "-Djavax.net.ssl.trustStorePassword=secret"
+        ]
     }
     useJUnitPlatform()
 }
@@ -129,6 +148,8 @@ task smokeTest(type: Test) {
     useJUnitPlatform()
 
     systemProperty "spring.profiles.active", "smokeTest"
+    systemProperty "javax.net.ssl.trustStore", "truststore.jks"
+    systemProperty "javax.net.ssl.trustStorePassword", "secret"
 
     testClassesDirs = sourceSets.smokeTest.output.classesDirs
     classpath = sourceSets.smokeTest.runtimeClasspath
@@ -141,6 +162,8 @@ task regressTest(type: Test) {
     useJUnitPlatform()
 
     systemProperty "spring.profiles.active", "regressTest"
+    systemProperty "javax.net.ssl.trustStore", "truststore.jks"
+    systemProperty "javax.net.ssl.trustStorePassword", "secret"
 
     testClassesDirs = sourceSets.regressTest.output.classesDirs
     classpath = sourceSets.regressTest.runtimeClasspath

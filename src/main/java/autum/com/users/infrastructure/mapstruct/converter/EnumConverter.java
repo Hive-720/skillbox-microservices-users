@@ -1,8 +1,8 @@
 package autum.com.users.infrastructure.mapstruct.converter;
 
-import autum.com.users.business.subscriptions.dto.SubscriberDto;
 import autum.com.users.business.user.dto.UserDto;
 import org.mapstruct.Named;
+
 
 public interface EnumConverter {
 
@@ -24,15 +24,5 @@ public interface EnumConverter {
     @Named("EnumStatusToInteger")
     default Integer enumStatusToInteger(UserDto.Status status) {
         return status == null ? null : UserDto.Status.toInteger(status);
-    }
-
-    @Named("IntegerToEnumState")
-    default SubscriberDto.State integerToEnumState(Integer status) {
-        return status == null ? null : SubscriberDto.State.fromInteger(status);
-    }
-
-    @Named("EnumStateToInteger")
-    default Integer enumStateToInteger(SubscriberDto.State state) {
-        return state == null ? null : SubscriberDto.State.toInteger(state);
     }
 }

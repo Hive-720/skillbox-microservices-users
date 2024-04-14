@@ -17,7 +17,7 @@ public class Skill {
     @Id
     @GeneratedValue(strategy = IDENTITY)
     private Long id;
-    private String identifier;
+    private String uuid;
     private String name;
     private Integer level;
 }

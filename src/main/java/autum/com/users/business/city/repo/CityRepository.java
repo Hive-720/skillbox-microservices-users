@@ -7,7 +7,7 @@ import java.util.List;
 
 public interface CityRepository {
 
-    CityDto getCity(String identifier);
+    CityDto getCity(String uuid);
 
     List<CityDto> findCityByName(String name, Pageable pageable);
 }

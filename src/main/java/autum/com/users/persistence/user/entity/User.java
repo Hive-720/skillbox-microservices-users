@@ -23,7 +23,8 @@ public class User {
     @Id
     @GeneratedValue(strategy = IDENTITY)
     private Long id;
-    private String identifier;
+    private String uuid;
+    private String login;
     private String firstName;
     private String lastName;
     private String middleName;

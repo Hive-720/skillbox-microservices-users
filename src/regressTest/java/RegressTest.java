@@ -1,20 +1,21 @@
 import autum.com.users.UsersApplication;
-import autum.com.users.api.error.ErrorResponse;
-import autum.com.users.api.request.CreateUserRequest;
-import autum.com.users.api.request.UpdateUserRequest;
-import autum.com.users.api.response.UserListResponse;
-import autum.com.users.api.response.UserResponse;
+import autum.com.users.api.error.ErrorCode;
+import autum.com.users.api.model.response.ErrorResponse;
+import autum.com.users.api.model.request.CreateUserRequest;
+import autum.com.users.api.model.request.UpdateUserRequest;
+import autum.com.users.api.model.response.PublicUserResponse;
+import autum.com.users.api.model.response.UserShortListResponse;
+import autum.com.users.api.model.response.UserResponse;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.*;
+import org.springframework.util.LinkedMultiValueMap;
 
-import java.util.LinkedHashMap;
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,41 +29,56 @@ public class RegressTest extends Base {
 
 
     //TODO рассмотреть варианты разделения
+
+    /**
+     * Создание 2х пользователей
+     * Поиск по имени
+     * Получение по uuid
+     * Подписка одного на другого
+     * Проверка подписчиков
+     * Проверка подписок
+     * Отписка
+     * Обновление пользователя
+     * Удаление всех пользователей
+     */
     @Test
-    public void regress() {
-        var baseUrl = "http://localhost:" + port + "/api/v1";
+    public void userApiScriptTest() {
+        var usernameOne = "xan";
+        var usernameTwo = "autum";
+        var headersOne = getHeadersWithAccessTokenAndJson(usernameOne);
+        var headersTwo = getHeadersWithAccessTokenAndJson(usernameTwo);
 
-        var urlUsersContr = baseUrl + "/users/";
-        var urlUsersCreate = urlUsersContr + "create";
-        var urlSubscribeContr = baseUrl + "/subscriptions/user/";
+        var baseUrl = "https://localhost:" + port + "/api/v1";
+        var usersUrl = baseUrl + "/users/";
         //-----------------------------------CREATE-USERS---------------------------------------------------------------
-        var createUserOneRequest = new CreateUserRequest();
-        createUserOneRequest.setFirstName("Autum");
-        createUserOneRequest.setLastName("Moren");
-        createUserOneRequest.setMiddleName("None");
-        createUserOneRequest.setMsisdn("79093245647");
-        createUserOneRequest.setEmail("autum.moren@world.com");
-        createUserOneRequest.setSex("MALE");
-        createUserOneRequest.setBirthdayAt(System.currentTimeMillis() - 1577880000000L);
+        var urlUsersCreate = usersUrl + "yourself/create";
 
-        var createOneResponse = client.postForEntity(urlUsersCreate, createUserOneRequest, Void.class);
+        var createUserOne = new CreateUserRequest();
+        createUserOne.setFirstName("Xan");
+        createUserOne.setLastName("Moren-Moon");
+        createUserOne.setMiddleName("None");
+        createUserOne.setMsisdn("79093245647");
+        createUserOne.setSex("MALE");
+        createUserOne.setBirthdayAt(System.currentTimeMillis() - 1577880000000L);
+
+        var createOneUserRequest = new HttpEntity<>(createUserOne, headersOne);
+        var createOneResponse = client.postForEntity(urlUsersCreate, createOneUserRequest, Void.class);
         assertEquals(HttpStatus.OK, createOneResponse.getStatusCode());
 
         var createUserTwoRequest = new CreateUserRequest();
-        createUserTwoRequest.setFirstName("Anti-Autum");
-        createUserTwoRequest.setLastName("Anti-Moren");
-        createUserTwoRequest.setMiddleName("Anti-None");
+        createUserTwoRequest.setFirstName("Autum");
+        createUserTwoRequest.setLastName("Moren");
+        createUserTwoRequest.setMiddleName("None");
         createUserTwoRequest.setMsisdn("79097465423");
-        createUserTwoRequest.setEmail("anti.autum.moren@world.com");
         createUserTwoRequest.setSex("MALE");
         createUserTwoRequest.setBirthdayAt(System.currentTimeMillis() - 1577880000000L);
 
-        var createTwoResponse = client.postForEntity(urlUsersCreate, createUserTwoRequest, Void.class);
+        var createTwoUserRequest = new HttpEntity<>(createUserTwoRequest, headersTwo);
+        var createTwoResponse = client.postForEntity(urlUsersCreate, createTwoUserRequest, Void.class);
         assertEquals(HttpStatus.OK, createTwoResponse.getStatusCode());
-        //-------------------------------------SEARCH-BY-NAME-----------------------------------------------------------
-        var name = "autum";
-        var urlUsersSearch = urlUsersContr + "search?name=" + name;
-        var searchUserResponse = client.getForEntity(urlUsersSearch, UserListResponse.class);
+        //-------------------------------------SEARCH-BY-NAME-----------------------------------------------------------;
+        var urlUsersSearch = usersUrl + "search?name=" + "moren";
+        var searchUserResponse = client.getForEntity(urlUsersSearch, UserShortListResponse.class);
 
         assertEquals(HttpStatus.OK, searchUserResponse.getStatusCode());
 
@@ -72,56 +88,62 @@ public class RegressTest extends Base {
         assertEquals(2, searchBodyResponse.getTotalCount());
         assertEquals(2, searchBodyResponse.getUsers().size());
 
-        var userByIdentifierOne = searchBodyResponse.getUsers().get(0);
-        var userByIdentifierTwo = searchBodyResponse.getUsers().get(1);
+        var foundUserOne = searchBodyResponse.getUsers().get(0);
+        var foundUserTwo = searchBodyResponse.getUsers().get(1);
 
-        assertEquals("Autum", userByIdentifierOne.getFirstName());
-        assertEquals("Moren", userByIdentifierOne.getLastName());
-        assertNull(userByIdentifierOne.getAvatarUrl());
-        assertNotNull(userByIdentifierOne.getIdentifier());
-        //--------------------------------------GET-BY-IDENTIFIERS------------------------------------------------------
-        var userIdentifierOne = userByIdentifierOne.getIdentifier();
-        var userIdentifierTwo = userByIdentifierTwo.getIdentifier();
-        var getUserUrlOne = urlUsersContr + userIdentifierOne;
-        var getUserUrlTwo = urlUsersContr + userIdentifierTwo;
+        assertEquals("Xan", foundUserOne.getFirstName());
+        assertEquals("Moren-Moon", foundUserOne.getLastName());
+        //TODO проверка user 2?
+        assertNull(foundUserOne.getAvatarUrl());
+        assertNotNull(foundUserOne.getUuid());
+        //--------------------------------------GET-BY-UUID------------------------------------------------------
+        var userUuidOne = foundUserOne.getUuid();
+        var userUuidTwo = foundUserTwo.getUuid();
+        var getUserUrlOne = usersUrl + userUuidOne;
+        var getUserUrlTwo = usersUrl + userUuidTwo;
 
-        var userOneResponse = client.getForEntity(getUserUrlOne, UserResponse.class);
+        var userOneResponse = client.getForEntity(getUserUrlOne, PublicUserResponse.class);
         assertEquals(HttpStatus.OK, userOneResponse.getStatusCode());
         //TODO проверить поля
-        var userTwoResponse = client.getForEntity(getUserUrlTwo, UserResponse.class);
+        var userTwoResponse = client.getForEntity(getUserUrlTwo, PublicUserResponse.class);
         assertEquals(HttpStatus.OK, userTwoResponse.getStatusCode());
         //----------------------------------SUBSCRIBE-ONE-TO-TWO--------------------------------------------------------
-        var subscribeUrl = urlSubscribeContr + userIdentifierTwo + "/subscribe?identifier=" + userIdentifierOne;
-        var subscribeResponse = client.postForEntity(subscribeUrl, Void.class, Void.class);
+        var subscribeUrl = usersUrl + userUuidTwo + "/subscribe";
+        var subscribeToTwoRequest = new HttpEntity<>(null, headersOne);
+        var subscribeResponse = client.postForEntity(subscribeUrl, subscribeToTwoRequest, Void.class);
         assertEquals(HttpStatus.OK, subscribeResponse.getStatusCode());
         //----------------------------------------CHECK-ONE-SUBSCRIPTION------------------------------------------------
-        var getListSubscriptionsUrl = urlSubscribeContr + userIdentifierOne + "/subscription/list";
-        var subscriptionsResponse = client.getForEntity(getListSubscriptionsUrl, List.class);
+        var getListSubscriptionsUrl = usersUrl + userUuidOne + "/subscription/list";
+        var subscriptionsResponse = client.getForEntity(getListSubscriptionsUrl, UserShortListResponse.class);
 
         assertEquals(HttpStatus.OK, subscriptionsResponse.getStatusCode());
         assertNotNull(subscriptionsResponse.getBody());
-        assertEquals(1, subscriptionsResponse.getBody().size());
+        assertEquals(1, subscriptionsResponse.getBody().getUsers().size());
+        assertEquals(1, subscriptionsResponse.getBody().getTotalCount());
 
-        var subscription = (LinkedHashMap<String, String>) subscriptionsResponse.getBody().get(0);
+        var subscription = subscriptionsResponse.getBody().getUsers().get(0);
 
-        assertEquals(userIdentifierTwo, subscription.get("identifier"));
-        assertEquals("Anti-Autum", subscription.get("firstName"));
-        assertEquals("Anti-Moren", subscription.get("lastName"));
-        assertNull(subscription.get("avatarUrl"));
+        assertEquals(userUuidTwo, subscription.getUuid());
+        assertEquals("Autum", subscription.getFirstName());
+        assertEquals("Moren", subscription.getLastName());
+        assertNull(subscription.getAvatarUrl());
         //-------------------------------------UNSUBSCRIBE-ONE-FROM-TWO-------------------------------------------------
-        var unsubscribeUrl = urlSubscribeContr + userIdentifierTwo + "/unsubscribe?identifier=" + userIdentifierOne;
-        var unsubscribeResponse = client.postForEntity(unsubscribeUrl, Void.class, Void.class);
+        var unsubscribeUrl = usersUrl + userUuidTwo + "/unsubscribe";
+        var unsubscribeFromTwoRequest = new HttpEntity<>(null, headersOne);
+        var unsubscribeResponse = client.postForEntity(unsubscribeUrl, unsubscribeFromTwoRequest, Void.class);
         assertEquals(HttpStatus.OK, unsubscribeResponse.getStatusCode());
         //-------------------------------------CHECK-UNSUBSCRIBE-ONE-FROM-TWO-------------------------------------------
-        var subscriptionsAfterUnsubscrResponse = client.getForEntity(getListSubscriptionsUrl, List.class);
+        var subscriptionsAfterUnsubscrResponse = client.getForEntity(getListSubscriptionsUrl, UserShortListResponse.class);
         assertEquals(HttpStatus.OK, subscriptionsAfterUnsubscrResponse.getStatusCode());
         assertNotNull(subscriptionsAfterUnsubscrResponse.getBody());
-        assertEquals(0, subscriptionsAfterUnsubscrResponse.getBody().size());
+        assertEquals(0, subscriptionsAfterUnsubscrResponse.getBody().getUsers().size());
+        assertEquals(0, subscriptionsAfterUnsubscrResponse.getBody().getTotalCount());
         //-----------------------------------------USER-TWO-UPDATE----------------------------------------------------------
-        var updateUserUrl = urlUsersContr + userIdentifierTwo + "/update";
-        var updateRequest = new UpdateUserRequest();
-        updateRequest.setAbout("WTF");
-        var updateUserResponse = client.postForEntity(updateUserUrl, updateRequest, Void.class);
+        var updateUserUrl = usersUrl + "yourself/update";
+        var updateUserTwo = new UpdateUserRequest();
+        updateUserTwo.setAbout("WTF");
+        var updateUserTwoRequest = new HttpEntity<>(updateUserTwo, headersTwo);
+        var updateUserResponse = client.postForEntity(updateUserUrl, updateUserTwoRequest, Void.class);
         assertEquals(HttpStatus.OK, updateUserResponse.getStatusCode());
         //-----------------------------------------CHECK-UPDATE-TWO-----------------------------------------------------
         var userOneUpdatedResponse = client.getForEntity(getUserUrlTwo, UserResponse.class);
@@ -130,18 +152,60 @@ public class RegressTest extends Base {
         assertNotNull(updatedBody);
         assertEquals("WTF", updatedBody.getAbout());
         //-----------------------------------------DELETE-USERS---------------------------------------------------------
-        var deleteUserOneResponse = client.exchange(getUserUrlOne, HttpMethod.DELETE, HttpEntity.EMPTY, Void.class);
+        var deleteUrl = baseUrl + "/users/yourself";
+        var deleteUserOneRequest = new HttpEntity<>(null, headersOne);
+        var deleteUserOneResponse = client.exchange(deleteUrl, HttpMethod.DELETE, deleteUserOneRequest, Void.class);
         assertEquals(HttpStatus.OK, deleteUserOneResponse.getStatusCode());
-        var deleteUserTwoResponse = client.exchange(getUserUrlTwo, HttpMethod.DELETE, HttpEntity.EMPTY, Void.class);
+
+        var deleteUserTwoRequest = new HttpEntity<>(null, headersTwo);
+        var deleteUserTwoResponse = client.exchange(deleteUrl, HttpMethod.DELETE, deleteUserTwoRequest, Void.class);
         assertEquals(HttpStatus.OK, deleteUserTwoResponse.getStatusCode());
         //-----------------------------------------CHECK-DELETED--------------------------------------------------------
         var userOneDeletedResponse = client.getForEntity(getUserUrlOne, ErrorResponse.class);
         assertEquals(HttpStatus.BAD_REQUEST, userOneDeletedResponse.getStatusCode());
         var deletedOneBody = userOneDeletedResponse.getBody();
         assertNotNull(deletedOneBody);
+        assertEquals(ErrorCode.USER_DEACTIVATED, deletedOneBody.getErrorCode());
+
         var userTwoDeletedResponse = client.getForEntity(getUserUrlTwo, UserResponse.class);
         assertEquals(HttpStatus.BAD_REQUEST, userTwoDeletedResponse.getStatusCode());
         var deletedTwoBody = userOneDeletedResponse.getBody();
         assertNotNull(deletedTwoBody);
+        assertEquals(ErrorCode.USER_DEACTIVATED, deletedTwoBody.getErrorCode());
+    }
+
+    private HttpHeaders getHeadersWithAccessTokenAndJson(String username) {
+        var accessToken = getAccessToken(username);
+        var headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("Authorization", "Bearer " + accessToken);
+        return headers;
+    }
+
+    private String getAccessToken(String username) {
+        var headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+        var map = new LinkedMultiValueMap<>();
+        map.add("username", username);
+        map.add("password", "123");
+        map.add("grant_type", "password");
+        map.add("client_id", "social-network-client");
+
+        var request = new HttpEntity<>(map, headers);
+        var host = getKeycloakHost();
+
+        var response = client.postForEntity(host + "/realms/social-network-app/protocol/openid-connect/token", request, String.class);
+
+        if (response.getStatusCode() == HttpStatus.OK) {
+            try {
+                var jsonObject = new JSONObject(response.getBody());
+                return jsonObject.getString("access_token");
+            } catch (JSONException e) {
+                throw new RuntimeException(e);
+            }
+        } else {
+            throw new RuntimeException("Failed to get access token. Status code: " + response.getStatusCodeValue());
+        }
     }
 }

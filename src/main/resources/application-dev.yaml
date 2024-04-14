@@ -1,9 +1,15 @@
 server:
   ssl:
-    key-alias: root
-    key-store: classpath:keystore.jks
+    key-alias: users_service
+    key-store: classpath:users-keystore.jks
     key-store-password: secret
     key-store-type: jks
+
+#    trust-store: classpath:truststore.jks
+#    trust-store-password: secret
+#    trust-store-type: jks
+    enabled: true
+#    client-auth: need
 
 spring:
   data:
@@ -22,3 +28,5 @@ spring:
     driver-class-name: org.postgresql.Driver
     change-log: classpath:/db/changelog/db.changelog-master.yaml
     default-schema: users_scheme
+#  zipkin:
+#    enabled: false

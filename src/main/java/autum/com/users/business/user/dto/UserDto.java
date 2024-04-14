@@ -13,8 +13,9 @@ import static autum.com.users.utils.Generator.generateUUID;
 @NoArgsConstructor
 public class UserDto {
 
-    private Long id;
-    private String identifier;
+    private long id;
+    private String uuid;
+    private String login;
     private String firstName;
     private String lastName;
     private String middleName;
@@ -35,7 +36,8 @@ public class UserDto {
     private Long subscribers;
 
     public UserDto(CreateUserDto dto) {
-        this.identifier = generateUUID();
+        this.uuid = generateUUID();
+        this.login = dto.getLogin();
         this.firstName = dto.getFirstName();
         this.lastName = dto.getLastName();
         this.middleName = dto.getMiddleName();
@@ -51,7 +53,7 @@ public class UserDto {
     @Builder
     public static class SkillDto {
         private Long id;
-        private String identifier;
+        private String uuid;
         private String name;
         private Integer level;
     }

@@ -21,8 +21,8 @@ public class CityServiceImpl implements CityService {
     }
 
     @Override
-    public CityDto getCity(String identifier) {
-        var city = cityRepository.getCity(identifier);
+    public CityDto getCity(String uuid) {
+        var city = cityRepository.getCity(uuid);
         if (city == null) {
             throw new CityNotFountException();
         }

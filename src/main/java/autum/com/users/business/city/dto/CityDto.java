@@ -6,7 +6,7 @@ import lombok.Data;
 public class CityDto {
 
     private Long id;
-    private String identifier;
+    private String uuid;
     private String name;
     private String region;
     private String country;

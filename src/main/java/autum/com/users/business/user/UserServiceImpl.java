@@ -1,5 +1,8 @@
 package autum.com.users.business.user;
 
+import autum.com.users.business.user.exception.AlreadySubscribedException;
+import autum.com.users.business.user.exception.NotSubscribedException;
+import autum.com.users.business.user.exception.SubscribeYourselfException;
 import autum.com.users.business.user.dto.CreateUserDto;
 import autum.com.users.business.user.dto.UpdateUserDto;
 import autum.com.users.business.user.dto.UserDto;
@@ -16,6 +19,7 @@ import autum.com.users.utils.Generator;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
+import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -23,8 +27,6 @@ import org.springframework.web.multipart.MultipartFile;
 import javax.transaction.Transactional;
 import java.io.File;
 import java.io.IOException;
-import java.util.List;
-import java.util.Set;
 
 import static autum.com.users.business.user.dto.UserDto.Status.BLOCKED;
 import static autum.com.users.business.user.dto.UserDto.Status.DEACTIVATED;
@@ -41,16 +43,24 @@ public class UserServiceImpl implements UserService {
     private static final String EXTENSION = ".jpeg";
 
     @Override
-    public UserDto getUserWithCount(String identifier) {
-        var dto = userRepo.getUserWithSubsCount(identifier);
+    public UserDto getUserWithCount(String uuid) {
+        var dto = userRepo.getUserWithSubsCount(uuid);
         checkUser(dto);
         initAvatarUrl(dto);
         return dto;
     }
 
     @Override
-    public UserDto getUser(String identifier) {
-        var user = userRepo.getUser(identifier);
+    public UserDto getUserWithCountByLogin(String login) {
+        var dto = userRepo.getUserWithSubsCountByLogin(login);
+        checkUser(dto);
+        initAvatarUrl(dto);
+        return dto;
+    }
+
+    @Override
+    public UserDto getUser(String uuid) {
+        var user = userRepo.getUser(uuid);
         checkUser(user);
         return user;
     }
@@ -68,18 +78,28 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void createUser(CreateUserDto dto) {
-        if (!userRepo.existsByEmail(dto.getEmail())) {
+        if (!userRepo.existsByLoginOrEmail(dto.getLogin(), dto.getEmail())) {
             var user = new UserDto(dto);
             user = userRepo.saveUser(user);
-            log.trace("User has been created with the uuid={}", user.getIdentifier());
+            log.trace("User has been created with the uuid={}", user.getUuid());
         } else {
             throw new UserAlreadyExistsException();
         }
     }
 
     @Override
-    public void updateUser(UpdateUserDto dto, String identifier) {
-        var user = userRepo.getUser(identifier);
+    public void updateUser(UpdateUserDto dto, String uuid) {
+        var user = userRepo.getUser(uuid);
+        checkAndUpdateUser(dto, user);
+    }
+
+    @Override
+    public void updateUserByLogin(UpdateUserDto dto, String login) {
+        var user = userRepo.getUserByLogin(login);
+        checkAndUpdateUser(dto, user);
+    }
+
+    private void checkAndUpdateUser(UpdateUserDto dto, UserDto user) {
         checkUser(user);
         if (dto.getFirstName() != null) {
             user.setFirstName(dto.getFirstName());
@@ -103,31 +123,29 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void deactivateUser(String identifier) {
-        var user = userRepo.getUser(identifier);
+    public void deactivateUser(String uuid) {
+        var user = userRepo.getUser(uuid);
+        checkAndDeactivateUser(user);
+    }
+
+    @Override
+    public void deactivateUserByLogin(String login) {
+        var user = userRepo.getUserByLogin(login);
+        checkAndDeactivateUser(user);
+    }
+
+    private void checkAndDeactivateUser(UserDto user) {
         checkUser(user);
         user.setStatus(DEACTIVATED);
         user.setDeactivatedAt(DateUtil.getLocalDateTimeUTCNow());
         userRepo.saveUser(user);
     }
 
-    @Override
-    public List<UserDto> getActiveUserList(Set<String> identifiers) {
-        var list = userRepo.getUserListByIdentifier(identifiers);
-        if (list.size() < identifiers.size()) {
-            throw new UserNotFoundException();
-        }
-        for (UserDto user : list) {
-            checkUser(user);
-        }
-        return list;
-    }
-
     //TODO проверить пересохранение на то же самое имя
     @Transactional
     @Override
-    public void addAvatar(String userUuid, MultipartFile mf) {
-        UserDto dto = userRepo.getUser(userUuid);
+    public void addAvatarByLogin(String login, MultipartFile image) {
+        UserDto dto = userRepo.getUserByLogin(login);
         checkUser(dto);
         if (dto.getAvatarName() == null) {
             dto.setAvatarName(Generator.generateUUID() + EXTENSION);
@@ -135,8 +153,8 @@ public class UserServiceImpl implements UserService {
         }
         try {
             var tempFile = File.createTempFile("temp", EXTENSION);
-            mf.transferTo(tempFile);
-            var path = dto.getIdentifier() + "/" + dto.getAvatarName();
+            image.transferTo(tempFile);
+            var path = dto.getUuid() + "/" + dto.getAvatarName();
             photoStorage.put(path, tempFile);
             tempFile.deleteOnExit();
         } catch (IOException e) {
@@ -144,25 +162,89 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    @Transactional
     @Override
     public void deleteAvatar(String userUuid) {
         var dto = userRepo.getUser(userUuid);
-        checkUser(dto);
-        var avatarName = dto.getAvatarName();
-        dto.setAvatarName(null);
-        dto = userRepo.saveUser(dto);
-        photoStorage.delete(dto.getIdentifier() + "/" + avatarName);
+        checkUserAndDeleteAvatar(dto);
     }
 
-    private void initAvatarUrl(UserDto dto) {
-        if (dto.getAvatarName() != null) {
-            var path = properties.getBucket() + "/" + dto.getIdentifier() + "/" + dto.getAvatarName();
-            dto.setAvatarUrl(properties.getExternalHost() + path);
+    @Override
+    public void deleteAvatarByLogin(String login) {
+        var dto = userRepo.getUserByLogin(login);
+        checkUserAndDeleteAvatar(dto);
+    }
+
+    @Transactional
+    protected void checkUserAndDeleteAvatar(UserDto user) {
+        checkUser(user);
+        var avatarName = user.getAvatarName();
+        user.setAvatarName(null);
+        user = userRepo.saveUser(user);
+        photoStorage.delete(user.getUuid() + "/" + avatarName);
+    }
+
+    @Override
+    public UserListDto getSubscribers(String uuid, Pageable pageable) {
+        var user = userRepo.getUser(uuid);
+        var subscribers = userRepo.getSubscribers(user.getId(), pageable);
+        subscribers.getUsers().forEach(this::initAvatarUrl);
+        return subscribers;
+    }
+
+    @Override
+    public UserListDto getSubscriptions(String uuid, Pageable pageable) {
+        var user = userRepo.getUser(uuid);
+        var subscriptions = userRepo.getSubscriptions(user.getId(), pageable);
+        subscriptions.getUsers().forEach(this::initAvatarUrl);
+        return subscriptions;
+    }
+
+    @Override
+    public void subscribe(String login, String targetUuid) {
+        var pair = getActivePairUserByLoginOrUuid(login, targetUuid);
+        var user = pair.getLeft();
+        var targetUser = pair.getRight();
+        checkYourselfSubscr(login, targetUser.getLogin());
+        if (userRepo.hasSubscribe(user.getId(), targetUser.getId())) {
+            throw new AlreadySubscribedException();
+        }
+        userRepo.subscribe(user.getId(), targetUser.getId());
+    }
+
+    @Override
+    public void unsubscribe(String login, String targetUuid) {
+        var pair = getActivePairUserByLoginOrUuid(login, targetUuid);
+        var user = pair.getLeft();
+        var targetUser = pair.getRight();
+        checkYourselfSubscr(login, targetUser.getLogin());
+        if (!userRepo.hasSubscribe(user.getId(), targetUser.getId())) {
+            throw new NotSubscribedException();
+        }
+        userRepo.unsubscribe(user.getId(), targetUser.getId());
+    }
+
+    private void checkYourselfSubscr(String login, String targetLogin) {
+        if(targetLogin.equals(login)) {
+            throw new SubscribeYourselfException();
         }
     }
 
-    public void checkUser(UserDto user) {
+    private Pair<UserDto, UserDto> getActivePairUserByLoginOrUuid(String login, String uuid) {
+        var pair = userRepo.getUserPairByLoginOrUuid(login, uuid);
+        checkUser(pair.getLeft());
+        checkUser(pair.getRight());
+        return pair;
+    }
+
+    private void initAvatarUrl(UserDto user) {
+        if (user.getAvatarName() != null) {
+            var path = properties.getBucket() + "/" + user.getUuid() + "/" + user.getAvatarName();
+            //TODO если пользователь из списка заблокирован/деактивирован необходимо заменить avatar_url на (X_X)
+            user.setAvatarUrl(properties.getExternalHost() + path);
+        }
+    }
+
+    private void checkUser(UserDto user) {
         if (user == null) {
             throw new UserNotFoundException();
         } else if (user.getStatus() == BLOCKED) {

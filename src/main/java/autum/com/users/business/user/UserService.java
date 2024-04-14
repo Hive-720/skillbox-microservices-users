@@ -5,29 +5,41 @@ import autum.com.users.business.user.dto.UpdateUserDto;
 import autum.com.users.business.user.dto.UserDto;
 import autum.com.users.business.user.dto.UserListDto;
 import org.springframework.data.domain.Pageable;
+import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.List;
-import java.util.Set;
 
 public interface UserService {
 
-    UserDto getUserWithCount(String identifier);
+    UserDto getUserWithCount(String uuid);
 
-    UserDto getUser(String identifier);
+    UserDto getUserWithCountByLogin(String login);
+
+    UserDto getUser(String uuid);
 
     UserListDto getUserListByName(String name, Pageable pageable);
 
     void createUser(CreateUserDto dto);
 
-    void updateUser(UpdateUserDto dto, String identifier);
+    void updateUser(UpdateUserDto dto, String uuid);
 
-    void deactivateUser(String identifier);
+    void updateUserByLogin(UpdateUserDto dto, String login);
 
-    List<UserDto> getActiveUserList(Set<String> identifiers);
+    void deactivateUser(String uuid);
 
-    void addAvatar(String userUuid, MultipartFile image);
+    void deactivateUserByLogin(String login);
+
+    void addAvatarByLogin(String login, MultipartFile image);
 
     void deleteAvatar(String userUuid);
 
+    void deleteAvatarByLogin(String login);
+
+    UserListDto getSubscribers(String uuid, Pageable pageable);
+
+    UserListDto getSubscriptions(String uuid, Pageable pageable);
+
+    void subscribe(String login, String targetUuid);
+
+    void unsubscribe(String login, String targetUuid);
 }

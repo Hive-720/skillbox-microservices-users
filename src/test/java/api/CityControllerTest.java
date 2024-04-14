@@ -1,8 +1,8 @@
 package api;
 
 
-import autum.com.users.api.CityController;
-import autum.com.users.api.response.CityResponse;
+import autum.com.users.api.controller.CityController;
+import autum.com.users.api.model.response.CityResponse;
 import autum.com.users.business.city.CityService;
 import autum.com.users.business.city.dto.CityDto;
 import autum.com.users.infrastructure.mapstruct.Mapper;
@@ -27,7 +27,7 @@ class CityControllerTest {
         var cityDto = new CityDto();
         cityDto.setName("London");
         cityDto.setCountry("UK");
-        cityDto.setIdentifier("FOTPREWQERTY78965FVCDRT89GHYTU09");
+        cityDto.setUuid("FOTPREWQERTY78965FVCDRT89GHYTU09");
         cityDto.setRegion("Greater London");
         cityDto.setId(1L);
 
@@ -35,7 +35,7 @@ class CityControllerTest {
                 .thenReturn(List.of(cityDto));
 
         var cityResponse = new CityResponse();
-        cityResponse.setIdentifier(cityDto.getIdentifier());
+        cityResponse.setUuid(cityDto.getUuid());
         cityResponse.setName(cityDto.getName());
         cityResponse.setCountry(cityDto.getCountry());
         cityResponse.setRegion(cityDto.getRegion());
