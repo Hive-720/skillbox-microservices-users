@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 @Data
 @Configuration
 @ConfigurationProperties(prefix = "aws-storage")
-public class PhotoStorageProperties {
+public class FileStorageProperties {
 
     //TODO валидации url, на конце - /
     private String endpoint;

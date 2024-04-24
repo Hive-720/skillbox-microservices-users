@@ -13,7 +13,7 @@ import autum.com.users.business.user.exception.UserDeactivatedException;
 import autum.com.users.business.user.exception.UserNotFoundException;
 import autum.com.users.business.user.persistance.PhotoStorageRepository;
 import autum.com.users.business.user.persistance.UserRepository;
-import autum.com.users.properties.PhotoStorageProperties;
+import autum.com.users.properties.FileStorageProperties;
 import autum.com.users.utils.DateUtil;
 import autum.com.users.utils.Generator;
 import lombok.AllArgsConstructor;
@@ -38,7 +38,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepo;
     private final PhotoStorageRepository photoStorage;
-    private final PhotoStorageProperties properties;
+    private final FileStorageProperties properties;
 
     private static final String EXTENSION = ".jpeg";
 

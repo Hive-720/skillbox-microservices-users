@@ -2311,6 +2311,29 @@
           "manage-account"
         ]
       }
+    },
+    {
+      "username": "admin",
+      "email": "admin@autum.com",
+      "firstName": "admin",
+      "lastName": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "123"
+        }
+      ],
+      "groups": [
+        "SOCIAL_NETWORK_ADMIN"
+      ],
+      "clientRoles": {
+        "account": [
+          "view-profile",
+          "manage-account"
+        ]
+      }
     }
   ]
 }

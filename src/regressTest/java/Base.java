@@ -1,6 +1,14 @@
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.junit.jupiter.api.BeforeAll;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.util.LinkedMultiValueMap;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
@@ -9,12 +17,13 @@ import org.testcontainers.utility.MountableFile;
 
 public abstract class Base {
 
-    private static final String TRANSFER_PROTOCOL = "HTTPS";
+    protected static final String TRANSFER_PROTOCOL = "HTTPS";
 
     protected static final Integer KEYCLOAK_PORT = 8443;
     protected static final Integer KEYCLOAK_PORT_TWO = 8080;
-    private static final int MINIO_PORT = 9001;
-    private static final String MINIO_ACCESS_KEY = "board-service";
+    private static final int MINIO_CONSOLE_PORT = 9001;
+    private static final int MINIO_PORT = 9000;
+    private static final String MINIO_ACCESS_KEY = "user-service";
     private static final String MINIO_SECRET_KEY = "F42IUUEZXCqwrweri23324FFASMN";
     private static final String BUCKET_NAME = "users-service";
 
@@ -44,11 +53,11 @@ public abstract class Base {
             .withCopyFileToContainer(MountableFile.forClasspathResource("keycloak_key.pem"), "/opt/keycloak/keycloak-key.pem");
 
     public static final GenericContainer MINIO_CONTAINER = new GenericContainer<>("minio/minio:RELEASE.2024-04-06T05-26-02Z")
-            .withExposedPorts(MINIO_PORT, 9000)
+            .withExposedPorts(MINIO_CONSOLE_PORT, MINIO_PORT)
             .withAccessToHost(true)
             .withEnv("MINIO_ROOT_USER", MINIO_ACCESS_KEY)
             .withEnv("MINIO_ROOT_PASSWORD", MINIO_SECRET_KEY)
-            .withCommand("server --console-address :" + MINIO_PORT + " /data")
+            .withCommand("server --console-address :" + MINIO_CONSOLE_PORT + " /data")
             .withCopyFileToContainer(MountableFile.forClasspathResource("minio.key"), "/root/.minio/certs/private.key")
             .withCopyFileToContainer(MountableFile.forClasspathResource("minio.crt"), "/root/.minio/certs/public.crt");
 
@@ -86,5 +95,32 @@ public abstract class Base {
     protected static String getKeycloakHost() {
         int kcPort = KEYCLOAK_CONTAINER.getMappedPort(KEYCLOAK_PORT);
         return TRANSFER_PROTOCOL.toLowerCase() + "://" + KEYCLOAK_CONTAINER.getHost() + ":" + kcPort;
+    }
+
+    protected String getAccessToken(String username, TestRestTemplate client) {
+        var headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+
+        var map = new LinkedMultiValueMap<>();
+        map.add("username", username);
+        map.add("password", "123");
+        map.add("grant_type", "password");
+        map.add("client_id", "social-network-client");
+
+        var request = new HttpEntity<>(map, headers);
+        var host = getKeycloakHost();
+
+        var response = client.postForEntity(host + "/realms/social-network-app/protocol/openid-connect/token", request, String.class);
+
+        if (response.getStatusCode() == HttpStatus.OK) {
+            try {
+                var jsonObject = new JSONObject(response.getBody());
+                return jsonObject.getString("access_token");
+            } catch (JSONException e) {
+                throw new RuntimeException(e);
+            }
+        } else {
+            throw new RuntimeException("Failed to get access token. Status code: " + response.getStatusCodeValue());
+        }
     }
 }

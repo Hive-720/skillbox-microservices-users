@@ -11,7 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(classes = UsersApplication.class)
 @AutoConfigureMockMvc
-public class IntegrationTest extends Base {
+public class SharedTest extends Base {
 
     @Autowired
     private MockMvc mockMvc;

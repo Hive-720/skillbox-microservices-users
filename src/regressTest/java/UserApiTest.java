@@ -6,21 +6,18 @@ import autum.com.users.api.model.request.UpdateUserRequest;
 import autum.com.users.api.model.response.PublicUserResponse;
 import autum.com.users.api.model.response.UserShortListResponse;
 import autum.com.users.api.model.response.UserResponse;
-import org.json.JSONException;
-import org.json.JSONObject;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.*;
-import org.springframework.util.LinkedMultiValueMap;
 
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(classes = UsersApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-public class RegressTest extends Base {
+public class UserApiTest extends Base {
 
     @Autowired
     private TestRestTemplate client;
@@ -175,37 +172,10 @@ public class RegressTest extends Base {
     }
 
     private HttpHeaders getHeadersWithAccessTokenAndJson(String username) {
-        var accessToken = getAccessToken(username);
+        var accessToken = getAccessToken(username, client);
         var headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set("Authorization", "Bearer " + accessToken);
         return headers;
-    }
-
-    private String getAccessToken(String username) {
-        var headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-
-        var map = new LinkedMultiValueMap<>();
-        map.add("username", username);
-        map.add("password", "123");
-        map.add("grant_type", "password");
-        map.add("client_id", "social-network-client");
-
-        var request = new HttpEntity<>(map, headers);
-        var host = getKeycloakHost();
-
-        var response = client.postForEntity(host + "/realms/social-network-app/protocol/openid-connect/token", request, String.class);
-
-        if (response.getStatusCode() == HttpStatus.OK) {
-            try {
-                var jsonObject = new JSONObject(response.getBody());
-                return jsonObject.getString("access_token");
-            } catch (JSONException e) {
-                throw new RuntimeException(e);
-            }
-        } else {
-            throw new RuntimeException("Failed to get access token. Status code: " + response.getStatusCodeValue());
-        }
     }
 }

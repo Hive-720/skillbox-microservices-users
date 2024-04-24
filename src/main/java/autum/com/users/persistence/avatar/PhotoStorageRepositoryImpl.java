@@ -1,7 +1,7 @@
 package autum.com.users.persistence.avatar;
 
 import autum.com.users.business.user.persistance.PhotoStorageRepository;
-import autum.com.users.properties.PhotoStorageProperties;
+import autum.com.users.properties.FileStorageProperties;
 import com.amazonaws.services.s3.AmazonS3;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -15,7 +15,7 @@ import java.io.File;
 public class PhotoStorageRepositoryImpl implements PhotoStorageRepository {
 
     private final AmazonS3 photoStorage;
-    private final PhotoStorageProperties properties;
+    private final FileStorageProperties properties;
 
     @Override
     public void put(String path, File tempFile) {

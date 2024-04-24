@@ -11,7 +11,7 @@ import autum.com.users.business.user.exception.*;
 import autum.com.users.business.user.persistance.PhotoStorageRepository;
 import autum.com.users.business.user.persistance.UserRepository;
 import autum.com.users.persistence.user.UserRepositoryImpl;
-import autum.com.users.properties.PhotoStorageProperties;
+import autum.com.users.properties.FileStorageProperties;
 import autum.com.users.utils.DateUtil;
 import autum.com.users.utils.Generator;
 import mockit.Mock;
@@ -36,7 +36,7 @@ public class UserServiceTest {
         var userUuid = "123HTUIR324534DDDRTTE234523VRTEE";
 
         var userRepo = Mockito.mock(UserRepository.class);
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
         var userService = new UserServiceImpl(userRepo, null, properties);
 
         var bucket = "user-photo";
@@ -97,7 +97,7 @@ public class UserServiceTest {
         var userUuid = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
 
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
         var userService = new UserServiceImpl(userRepo, null, properties);
 
         var bucket = "user-photo";
@@ -157,7 +157,7 @@ public class UserServiceTest {
         var userUuid = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
 
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
         var userService = new UserServiceImpl(userRepo, null, properties);
 
         var bucket = "user-photo";
@@ -233,7 +233,7 @@ public class UserServiceTest {
         var login = "login";
 
         var userRepo = Mockito.mock(UserRepository.class);
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
         var userService = new UserServiceImpl(userRepo, null, properties);
 
         var bucket = "user-photo";
@@ -296,7 +296,7 @@ public class UserServiceTest {
         var userUuid = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
 
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
         var userService = new UserServiceImpl(userRepo, null, properties);
 
         var bucket = "user-photo";
@@ -358,7 +358,7 @@ public class UserServiceTest {
         var userUuid = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
 
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
         var userService = new UserServiceImpl(userRepo, null, properties);
 
         var bucket = "user-photo";
@@ -434,7 +434,7 @@ public class UserServiceTest {
     public void getUserListByName() {
         var name = "Olgerd Ruyan";
         var userRepo = Mockito.mock(UserRepository.class);
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
         var userService = new UserServiceImpl(userRepo, null, properties);
 
         var bucket = "user-photo";
@@ -505,7 +505,7 @@ public class UserServiceTest {
         var avatarUrl = externalHost + bucket + "/" + uuid + "/" + avatarName;
 
         var userRepo = Mockito.mock(UserRepository.class);
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
         var userService = new UserServiceImpl(userRepo, null, properties);
 
         var city = new CityDto();
@@ -559,7 +559,7 @@ public class UserServiceTest {
         var avatarUrl = externalHost + bucket + "/" + uuid + "/" + avatarName;
 
         var userRepo = Mockito.mock(UserRepository.class);
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
         var userService = new UserServiceImpl(userRepo, null, properties);
 
         var city = new CityDto();
@@ -612,7 +612,7 @@ public class UserServiceTest {
         var avatarUrl = externalHost + bucket + "/" + uuid + "/" + avatarName;
 
         var userRepo = Mockito.mock(UserRepository.class);
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
         var userService = new UserServiceImpl(userRepo, null, properties);
 
         var city = new CityDto();
@@ -661,7 +661,7 @@ public class UserServiceTest {
         var uuid = "11111111111112222211111111111111";
 
         var userRepo = Mockito.mock(UserRepository.class);
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
         var userService = new UserServiceImpl(userRepo, null, properties);
 
         Mockito.when(userRepo.getUser(uuid))
@@ -1627,7 +1627,7 @@ public class UserServiceTest {
     void getSubscriptions() {
         var uuid = "IFRTYERT456743VBHGTY876DRET678OI";
         var userRepo = Mockito.mock(UserRepository.class);
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
 
         var userService = new UserServiceImpl(userRepo, null, properties);
         var pageable = PageRequest.of(0, 10);
@@ -1724,7 +1724,7 @@ public class UserServiceTest {
     void getSubscribers() {
         var uuid = "IFRTYERT456743VBHGTY876DRET678OI";
         var userRepo = Mockito.mock(UserRepository.class);
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
 
         var userService = new UserServiceImpl(userRepo, null, properties);
         var pageable = PageRequest.of(0, 10);
@@ -2009,7 +2009,7 @@ public class UserServiceTest {
     @Test
     public void unsubscribe_targetUserDeactivated() {
         var userRepo = Mockito.mock(UserRepository.class);
-        var properties = Mockito.mock(PhotoStorageProperties.class);
+        var properties = Mockito.mock(FileStorageProperties.class);
         var userService = new UserServiceImpl(userRepo, null, properties);
 
         var bucket = "user-photo";
