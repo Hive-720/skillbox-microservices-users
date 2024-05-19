@@ -13,7 +13,9 @@ import autum.com.users.infrastructure.mapstruct.Mapper;
 import autum.com.users.utils.DateUtil;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -210,7 +212,7 @@ public class UserRoleControllerTest {
         userController.delete(getToken());
 
         Mockito.verify(userService, Mockito.times(1))
-                .deactivateUserByLogin(login);
+                .deleteUserByLogin(login);
     }
 
     @Test
@@ -247,6 +249,41 @@ public class UserRoleControllerTest {
 
         Mockito.verify(userService, Mockito.times(1))
                 .unsubscribe(login, dstUuid);
+    }
+
+    @Test
+    public void addAvatar() {
+        var login = "xan";
+        var image = new MockMultipartFile("images", "image1.jpg", "image/jpg", "dummy image1".getBytes());
+
+        var userService = Mockito.mock(UserService.class);
+        var mapper = Mockito.mock(Mapper.class);
+        var controller = new UserRoleController(userService, mapper);
+
+        doNothing().when(userService)
+                .addAvatarByLogin(login, image);
+
+        controller.addAvatar(image, getToken());
+
+        Mockito.verify(userService, Mockito.times(1))
+                .addAvatarByLogin(login, image);
+    }
+
+    @Test
+    public void deleteAvatar() {
+        var login = "xan";
+
+        var userService = Mockito.mock(UserService.class);
+        var mapper = Mockito.mock(Mapper.class);
+        var controller = new UserRoleController(userService, mapper);
+
+        doNothing().when(userService)
+                .deleteAvatarByLogin(login);
+
+        controller.deleteAvatar(getToken());
+
+        Mockito.verify(userService, Mockito.times(1))
+                .deleteAvatarByLogin(login);
     }
 
     //TODO сделать метод генерации токена

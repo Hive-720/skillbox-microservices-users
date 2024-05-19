@@ -1,3 +1,4 @@
+import autum.com.users.utils.DateUtil;
 import autum.com.users.utils.Generator;
 import org.junit.jupiter.api.Test;
 
@@ -11,5 +12,12 @@ public class UtilsTest {
         assertNotNull(result);
         assertEquals(32, result.length());
         assertTrue(result.matches("^\\w*$"));
+    }
+
+    //TODO рассмотреть другой сценарий
+    @Test
+    public void getLocalDateTimeUTCNow() {
+        var result = DateUtil.getLocalDateTimeUTCNow();
+        assertNotNull(result);
     }
 }

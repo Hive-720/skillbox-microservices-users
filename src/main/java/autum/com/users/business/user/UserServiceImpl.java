@@ -9,7 +9,6 @@ import autum.com.users.business.user.dto.UserDto;
 import autum.com.users.business.user.dto.UserListDto;
 import autum.com.users.business.user.exception.UserAlreadyExistsException;
 import autum.com.users.business.user.exception.UserBlockedException;
-import autum.com.users.business.user.exception.UserDeactivatedException;
 import autum.com.users.business.user.exception.UserNotFoundException;
 import autum.com.users.business.user.persistance.PhotoStorageRepository;
 import autum.com.users.business.user.persistance.UserRepository;
@@ -28,8 +27,7 @@ import javax.transaction.Transactional;
 import java.io.File;
 import java.io.IOException;
 
-import static autum.com.users.business.user.dto.UserDto.Status.BLOCKED;
-import static autum.com.users.business.user.dto.UserDto.Status.DEACTIVATED;
+import static autum.com.users.business.user.dto.UserDto.Status.*;
 
 @Service
 @AllArgsConstructor
@@ -123,21 +121,21 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void deactivateUser(String uuid) {
+    public void deleteUser(String uuid) {
         var user = userRepo.getUser(uuid);
-        checkAndDeactivateUser(user);
+        checkAndDeleteUser(user);
     }
 
     @Override
-    public void deactivateUserByLogin(String login) {
+    public void deleteUserByLogin(String login) {
         var user = userRepo.getUserByLogin(login);
-        checkAndDeactivateUser(user);
+        checkAndDeleteUser(user);
     }
 
-    private void checkAndDeactivateUser(UserDto user) {
+    private void checkAndDeleteUser(UserDto user) {
         checkUser(user);
-        user.setStatus(DEACTIVATED);
-        user.setDeactivatedAt(DateUtil.getLocalDateTimeUTCNow());
+        user.setStatus(DELETED);
+        user.setDeletedAt(DateUtil.getLocalDateTimeUTCNow());
         userRepo.saveUser(user);
     }
 
@@ -239,7 +237,7 @@ public class UserServiceImpl implements UserService {
     private void initAvatarUrl(UserDto user) {
         if (user.getAvatarName() != null) {
             var path = properties.getBucket() + "/" + user.getUuid() + "/" + user.getAvatarName();
-            //TODO если пользователь из списка заблокирован/деактивирован необходимо заменить avatar_url на (X_X)
+            //TODO если пользователь из списка заблокирован необходимо заменить avatar_url на (X_X)
             user.setAvatarUrl(properties.getExternalHost() + path);
         }
     }
@@ -249,8 +247,6 @@ public class UserServiceImpl implements UserService {
             throw new UserNotFoundException();
         } else if (user.getStatus() == BLOCKED) {
             throw new UserBlockedException(user.getFirstName(), user.getLastName());
-        } else if (user.getStatus() == DEACTIVATED) {
-            throw new UserDeactivatedException(user.getFirstName(), user.getLastName());
         }
     }
 }

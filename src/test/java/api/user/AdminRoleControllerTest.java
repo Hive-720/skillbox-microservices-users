@@ -175,6 +175,6 @@ public class AdminRoleControllerTest {
         adminController.delete(uuid);
 
         Mockito.verify(userService, Mockito.times(1))
-                .deactivateUser(uuid);
+                .deleteUser(uuid);
     }
 }

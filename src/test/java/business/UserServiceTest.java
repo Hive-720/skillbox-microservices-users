@@ -153,67 +153,6 @@ public class UserServiceTest {
     }
 
     @Test
-    public void getUserWithCount_deactivated() {
-        var userUuid = "123HTUIR324534DDDRTTE234523VRTEE";
-        var userRepo = Mockito.mock(UserRepository.class);
-
-        var properties = Mockito.mock(FileStorageProperties.class);
-        var userService = new UserServiceImpl(userRepo, null, properties);
-
-        var bucket = "user-photo";
-        var externalHost = "http://localhost:9000/";
-        var avatarName = "avatar_1.jpg";
-        Mockito.when(properties.getBucket())
-                .thenReturn(bucket);
-        Mockito.when(properties.getExternalHost())
-                .thenReturn(externalHost);
-        var avatarUrl = externalHost + bucket + "/" + userUuid + "/" + avatarName;
-
-        var city = new CityDto();
-        city.setName("London");
-        city.setCountry("UK");
-        city.setUuid("VBFRTEYSDFGDD23423FDSDFD5647DFFD");
-        city.setRegion("Greater London");
-        city.setId(1L);
-
-        var userDto = new UserDto();
-        userDto.setId(1L);
-        userDto.setUuid(userUuid);
-        userDto.setFirstName("Olgerd");
-        userDto.setLastName("Ruyan");
-        userDto.setMiddleName("Omen");
-        userDto.setMsisdn("375291467890");
-        userDto.setEmail("email@gmail.com");
-        userDto.setCity(city);
-        userDto.setSkills(
-                List.of(UserDto.SkillDto.builder()
-                        .id(1L)
-                        .uuid("VBFHTUIR324534DDDRTTE234523VRTEE")
-                        .name("java")
-                        .level(9)
-                        .build())
-        );
-        userDto.setAvatarName(avatarName);
-        userDto.setAvatarUrl(avatarUrl);
-        userDto.setAbout("wtf");
-        userDto.setCreatedAt(LocalDateTime.now());
-        userDto.setDeactivatedAt(LocalDateTime.now());
-        userDto.setSex(UserDto.Sex.MALE);
-        userDto.setStatus(UserDto.Status.DEACTIVATED);
-        userDto.setBirthdayAt(LocalDateTime.of(1993, 12, 30, 4, 0));
-        userDto.setSubscribers(100L);
-        userDto.setSubscriptions(99L);
-
-        Mockito.when(userRepo.getUserWithSubsCount(userUuid))
-                .thenReturn(userDto);
-
-        assertThrows(UserDeactivatedException.class, () -> userService.getUserWithCount(userUuid));
-
-        Mockito.verify(userRepo, Mockito.times(1))
-                .getUserWithSubsCount(userUuid);
-    }
-
-    @Test
     public void getUserWithCount_notFound() {
         var userUuid = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
@@ -347,69 +286,6 @@ public class UserServiceTest {
                 .thenReturn(userDto);
 
         assertThrows(UserBlockedException.class, () -> userService.getUserWithCountByLogin(login));
-
-        Mockito.verify(userRepo, Mockito.times(1))
-                .getUserWithSubsCountByLogin(login);
-    }
-
-    @Test
-    public void getUserWithCountByLogin_deactivated() {
-        var login = "login";
-        var userUuid = "123HTUIR324534DDDRTTE234523VRTEE";
-        var userRepo = Mockito.mock(UserRepository.class);
-
-        var properties = Mockito.mock(FileStorageProperties.class);
-        var userService = new UserServiceImpl(userRepo, null, properties);
-
-        var bucket = "user-photo";
-        var externalHost = "http://localhost:9000/";
-        var avatarName = "avatar_1.jpg";
-        Mockito.when(properties.getBucket())
-                .thenReturn(bucket);
-        Mockito.when(properties.getExternalHost())
-                .thenReturn(externalHost);
-        var avatarUrl = externalHost + bucket + "/" + userUuid + "/" + avatarName;
-
-        var city = new CityDto();
-        city.setName("London");
-        city.setCountry("UK");
-        city.setUuid("VBFRTEYSDFGDD23423FDSDFD5647DFFD");
-        city.setRegion("Greater London");
-        city.setId(1L);
-
-        var userDto = new UserDto();
-        userDto.setId(1L);
-        userDto.setUuid(userUuid);
-        userDto.setFirstName("Olgerd");
-        userDto.setLastName("Ruyan");
-        userDto.setMiddleName("Omen");
-        userDto.setMsisdn("375291467890");
-        userDto.setEmail("email@gmail.com");
-        userDto.setLogin(login);
-        userDto.setCity(city);
-        userDto.setSkills(
-                List.of(UserDto.SkillDto.builder()
-                        .id(1L)
-                        .uuid("VBFHTUIR324534DDDRTTE234523VRTEE")
-                        .name("java")
-                        .level(9)
-                        .build())
-        );
-        userDto.setAvatarName(avatarName);
-        userDto.setAvatarUrl(avatarUrl);
-        userDto.setAbout("wtf");
-        userDto.setCreatedAt(LocalDateTime.now());
-        userDto.setDeactivatedAt(LocalDateTime.now());
-        userDto.setSex(UserDto.Sex.MALE);
-        userDto.setStatus(UserDto.Status.DEACTIVATED);
-        userDto.setBirthdayAt(LocalDateTime.of(1993, 12, 30, 4, 0));
-        userDto.setSubscribers(100L);
-        userDto.setSubscriptions(99L);
-
-        Mockito.when(userRepo.getUserWithSubsCountByLogin(login))
-                .thenReturn(userDto);
-
-        assertThrows(UserDeactivatedException.class, () -> userService.getUserWithCountByLogin(login));
 
         Mockito.verify(userRepo, Mockito.times(1))
                 .getUserWithSubsCountByLogin(login);
@@ -598,59 +474,6 @@ public class UserServiceTest {
                 .thenReturn(user);
 
         assertThrows(UserBlockedException.class, () -> userService.getUser(uuid));
-
-        Mockito.verify(userRepo, Mockito.times(1))
-                .getUser(uuid);
-    }
-
-    @Test
-    public void getUser_deactivate() {
-        var uuid = "11111111111112222211111111111111";
-        var avatarName = "avatar_1.jpg";
-        var bucket = "user-photo";
-        var externalHost = "http://localhost:9000/";
-        var avatarUrl = externalHost + bucket + "/" + uuid + "/" + avatarName;
-
-        var userRepo = Mockito.mock(UserRepository.class);
-        var properties = Mockito.mock(FileStorageProperties.class);
-        var userService = new UserServiceImpl(userRepo, null, properties);
-
-        var city = new CityDto();
-        city.setName("London");
-        city.setCountry("UK");
-        city.setUuid("VBFRTEYSDFGDD23423FDSDFD5647DFFD");
-        city.setRegion("Greater London");
-        city.setId(1L);
-
-        var user = new UserDto();
-        user.setId(1L);
-        user.setUuid(uuid);
-        user.setFirstName("Olgerd");
-        user.setLastName("Ruyan");
-        user.setMiddleName("Omen");
-        user.setMsisdn("375291467890");
-        user.setEmail("email@gmail.com");
-        user.setCity(city);
-        user.setSkills(
-                List.of(UserDto.SkillDto.builder()
-                        .id(1L)
-                        .uuid("VBFHTUIR324534DDDRTTE234523VRTEE")
-                        .name("java")
-                        .level(9)
-                        .build())
-        );
-        user.setAvatarName(avatarName);
-        user.setAvatarUrl(avatarUrl);
-        user.setAbout("wtf");
-        user.setCreatedAt(LocalDateTime.now());
-        user.setSex(UserDto.Sex.MALE);
-        user.setStatus(UserDto.Status.DEACTIVATED);
-        user.setBirthdayAt(LocalDateTime.of(1993, 12, 30, 4, 0));
-
-        Mockito.when(userRepo.getUser(uuid))
-                .thenReturn(user);
-
-        assertThrows(UserDeactivatedException.class, () -> userService.getUser(uuid));
 
         Mockito.verify(userRepo, Mockito.times(1))
                 .getUser(uuid);
@@ -1080,68 +903,6 @@ public class UserServiceTest {
     }
 
     @Test
-    public void updateUserByLogin_deactivated() {
-        var login = "login";
-        var uuid = "VBFRTEYSDFGDD23423FDSDFD5647DFFD";
-        var avatarName = "avatar_1.jpg";
-        var bucket = "user-photo";
-        var externalHost = "http://localhost:9000/";
-        var avatarUrl = externalHost + bucket + "/" + uuid + "/" + avatarName;
-
-        var userRepo = Mockito.mock(UserRepository.class);
-        var userService = new UserServiceImpl(userRepo, null, null);
-
-        var updateUserDto = new UpdateUserDto();
-        updateUserDto.setFirstName("Ruby");
-        updateUserDto.setLastName("Nex");
-        updateUserDto.setMiddleName("XxX");
-        updateUserDto.setAbout("ftw");
-        updateUserDto.setSex(UserDto.Sex.UNKNOWN);
-        updateUserDto.setBirthdayAt(LocalDateTime.of(1983, 12, 30, 4, 0));
-
-        var city = new CityDto();
-        city.setName("London");
-        city.setCountry("UK");
-        city.setUuid("VBFRTEYSDFGDD23423FDSDFD5647DFFD");
-        city.setRegion("Greater London");
-        city.setId(1L);
-
-        var user = new UserDto();
-        user.setId(1L);
-        user.setUuid(uuid);
-        user.setFirstName("Olgerd");
-        user.setLastName("Ruyan");
-        user.setMiddleName("Omen");
-        user.setMsisdn("375291467890");
-        user.setEmail("email@gmail.com");
-        user.setCity(city);
-        user.setSkills(
-                List.of(UserDto.SkillDto.builder()
-                        .id(1L)
-                        .uuid("VBFHTUIR324534DDDRTTE234523VRTEE")
-                        .name("java")
-                        .level(9)
-                        .build())
-        );
-        user.setAvatarName(avatarName);
-        user.setAvatarUrl(avatarUrl);
-        user.setAbout("wtf");
-        user.setCreatedAt(LocalDateTime.now());
-        user.setSex(UserDto.Sex.MALE);
-        user.setStatus(UserDto.Status.DEACTIVATED);
-        user.setBirthdayAt(LocalDateTime.of(1993, 12, 30, 4, 0));
-
-
-        Mockito.when(userRepo.getUserByLogin(login))
-                .thenReturn(user);
-
-        assertThrows(UserDeactivatedException.class, () -> userService.updateUserByLogin(updateUserDto, login));
-
-        Mockito.verify(userRepo, Mockito.times(1))
-                .getUserByLogin(login);
-    }
-
-    @Test
     public void updateUserByLogin_notFound() {
         var login = "login";
 
@@ -1166,7 +927,7 @@ public class UserServiceTest {
     }
 
     @Test
-    public void deactivateUser() {
+    public void deleteUser() {
         var userUuid = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
 
@@ -1221,14 +982,14 @@ public class UserServiceTest {
         userDtoEdited.setAbout("wtf");
         userDtoEdited.setCreatedAt(time);
         userDtoEdited.setSex(UserDto.Sex.MALE);
-        userDtoEdited.setStatus(UserDto.Status.DEACTIVATED);
+        userDtoEdited.setStatus(UserDto.Status.DELETED);
         userDtoEdited.setBirthdayAt(LocalDateTime.of(1993, 12, 30, 4, 0));
-        userDtoEdited.setDeactivatedAt(time);
+        userDtoEdited.setDeletedAt(time);
 
         Mockito.when(userRepo.saveUser(userDtoEdited))
                 .thenReturn(userDtoEdited);
 
-        userService.deactivateUser(userUuid);
+        userService.deleteUser(userUuid);
 
         Mockito.verify(userRepo, Mockito.times(1))
                 .saveUser(userDtoEdited);
@@ -1237,7 +998,7 @@ public class UserServiceTest {
     }
 
     @Test
-    public void deactivateUser_blocked() {
+    public void deleteUser_blocked() {
         var userUuid = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
 
@@ -1270,55 +1031,14 @@ public class UserServiceTest {
         Mockito.when(userRepo.getUser(userUuid))
                 .thenReturn(userDto);
 
-        assertThrows(UserBlockedException.class, () -> userService.deactivateUser(userUuid));
+        assertThrows(UserBlockedException.class, () -> userService.deleteUser(userUuid));
 
         Mockito.verify(userRepo, Mockito.times(1))
                 .getUser(userUuid);
     }
 
     @Test
-    public void deactivateUser_deactivated() {
-        var userUuid = "123HTUIR324534DDDRTTE234523VRTEE";
-        var userRepo = Mockito.mock(UserRepository.class);
-
-        var userService = new UserServiceImpl(userRepo, null, null);
-
-        var city = new CityDto();
-        city.setName("London");
-        city.setCountry("UK");
-        city.setUuid("VBFRTEYSDFGDD23423FDSDFD5647DFFD");
-        city.setRegion("Greater London");
-        city.setId(1L);
-
-        var userDto = new UserDto();
-        userDto.setId(1L);
-        userDto.setUuid(userUuid);
-        userDto.setFirstName("Olgerd");
-        userDto.setLastName("Ruyan");
-        userDto.setMiddleName("Omen");
-        userDto.setMsisdn("375291467890");
-        userDto.setEmail("email@gmail.com");
-        userDto.setLogin("login");
-        userDto.setCity(city);
-        userDto.setAvatarName("avatar_1.jpg");
-        userDto.setAbout("wtf");
-        userDto.setCreatedAt(LocalDateTime.now());
-        userDto.setSex(UserDto.Sex.MALE);
-        userDto.setStatus(UserDto.Status.DEACTIVATED);
-        userDto.setDeactivatedAt(LocalDateTime.now());
-        userDto.setBirthdayAt(LocalDateTime.of(1993, 12, 30, 4, 0));
-
-        Mockito.when(userRepo.getUser(userUuid))
-                .thenReturn(userDto);
-
-        assertThrows(UserDeactivatedException.class, () -> userService.deactivateUser(userUuid));
-
-        Mockito.verify(userRepo, Mockito.times(1))
-                .getUser(userUuid);
-    }
-
-    @Test
-    public void deactivateUser_null() {
+    public void deleteUser_null() {
         var userUuid = "123HTUIR324534DDDRTTE234523VRTEE";
         var userRepo = Mockito.mock(UserRepository.class);
         UserService userService = new UserServiceImpl(userRepo, null, null);
@@ -1326,14 +1046,14 @@ public class UserServiceTest {
         Mockito.when(userRepo.getUser(userUuid))
                 .thenReturn(null);
 
-        assertThrows(UserNotFoundException.class, () -> userService.deactivateUser(userUuid));
+        assertThrows(UserNotFoundException.class, () -> userService.deleteUser(userUuid));
 
         Mockito.verify(userRepo, Mockito.times(1))
                 .getUser(userUuid);
     }
 
     @Test
-    public void deactivateUserByLogin() {
+    public void deletedUserByLogin() {
         var login = "login";
         var userRepo = Mockito.mock(UserRepository.class);
 
@@ -1388,14 +1108,14 @@ public class UserServiceTest {
         userDtoEdited.setAbout("wtf");
         userDtoEdited.setCreatedAt(time);
         userDtoEdited.setSex(UserDto.Sex.MALE);
-        userDtoEdited.setStatus(UserDto.Status.DEACTIVATED);
+        userDtoEdited.setStatus(UserDto.Status.DELETED);
         userDtoEdited.setBirthdayAt(LocalDateTime.of(1993, 12, 30, 4, 0));
-        userDtoEdited.setDeactivatedAt(time);
+        userDtoEdited.setDeletedAt(time);
 
         Mockito.when(userRepo.saveUser(userDtoEdited))
                 .thenReturn(userDtoEdited);
 
-        userService.deactivateUserByLogin(login);
+        userService.deleteUserByLogin(login);
 
         Mockito.verify(userRepo, Mockito.times(1))
                 .saveUser(userDtoEdited);
@@ -1404,7 +1124,7 @@ public class UserServiceTest {
     }
 
     @Test
-    public void deactivateUserByLogin_blocked() {
+    public void deleteUserByLogin_blocked() {
         var login = "login";
         var userRepo = Mockito.mock(UserRepository.class);
 
@@ -1432,61 +1152,20 @@ public class UserServiceTest {
         userDto.setCreatedAt(LocalDateTime.now());
         userDto.setSex(UserDto.Sex.MALE);
         userDto.setStatus(UserDto.Status.BLOCKED);
-        userDto.setDeactivatedAt(LocalDateTime.now());
+        userDto.setDeletedAt(LocalDateTime.now());
         userDto.setBirthdayAt(LocalDateTime.of(1993, 12, 30, 4, 0));
 
         Mockito.when(userRepo.getUserByLogin(login))
                 .thenReturn(userDto);
 
-        assertThrows(UserBlockedException.class, () -> userService.deactivateUserByLogin(login));
+        assertThrows(UserBlockedException.class, () -> userService.deleteUserByLogin(login));
 
         Mockito.verify(userRepo, Mockito.times(1))
                 .getUserByLogin(login);
     }
 
     @Test
-    public void deactivateUserByLogin_deactivated() {
-        var login = "login";
-        var userRepo = Mockito.mock(UserRepository.class);
-
-        var userService = new UserServiceImpl(userRepo, null, null);
-
-        var city = new CityDto();
-        city.setName("London");
-        city.setCountry("UK");
-        city.setUuid("VBFRTEYSDFGDD23423FDSDFD5647DFFD");
-        city.setRegion("Greater London");
-        city.setId(1L);
-
-        var userDto = new UserDto();
-        userDto.setId(1L);
-        userDto.setUuid("123HTUIR324534DDDRTTE234523VRTEE");
-        userDto.setFirstName("Olgerd");
-        userDto.setLastName("Ruyan");
-        userDto.setMiddleName("Omen");
-        userDto.setMsisdn("375291467890");
-        userDto.setEmail("email@gmail.com");
-        userDto.setLogin(login);
-        userDto.setCity(city);
-        userDto.setAvatarName("avatar_1.jpg");
-        userDto.setAbout("wtf");
-        userDto.setCreatedAt(LocalDateTime.now());
-        userDto.setSex(UserDto.Sex.MALE);
-        userDto.setStatus(UserDto.Status.DEACTIVATED);
-        userDto.setDeactivatedAt(LocalDateTime.now());
-        userDto.setBirthdayAt(LocalDateTime.of(1993, 12, 30, 4, 0));
-
-        Mockito.when(userRepo.getUserByLogin(login))
-                .thenReturn(userDto);
-
-        assertThrows(UserDeactivatedException.class, () -> userService.deactivateUserByLogin(login));
-
-        Mockito.verify(userRepo, Mockito.times(1))
-                .getUserByLogin(login);
-    }
-
-    @Test
-    public void deactivateUserByLogin_null() {
+    public void deleteUserByLogin_null() {
         var login = "login";
         var userRepo = Mockito.mock(UserRepository.class);
         var userService = new UserServiceImpl(userRepo, null, null);
@@ -1494,7 +1173,7 @@ public class UserServiceTest {
         Mockito.when(userRepo.getUserByLogin(login))
                 .thenReturn(null);
 
-        assertThrows(UserNotFoundException.class, () -> userService.deactivateUserByLogin(login));
+        assertThrows(UserNotFoundException.class, () -> userService.deleteUserByLogin(login));
 
         Mockito.verify(userRepo, Mockito.times(1))
                 .getUserByLogin(login);
@@ -2001,83 +1680,6 @@ public class UserServiceTest {
                 .getUserPairByLoginOrUuid(login, targetUuid);
         Mockito.verify(userRepo, Mockito.times(1))
                 .hasSubscribe(1, 2);
-    }
-
-    /**
-     * Один из users деактивирован.
-     */
-    @Test
-    public void unsubscribe_targetUserDeactivated() {
-        var userRepo = Mockito.mock(UserRepository.class);
-        var properties = Mockito.mock(FileStorageProperties.class);
-        var userService = new UserServiceImpl(userRepo, null, properties);
-
-        var bucket = "user-photo";
-        var externalHost = "http://localhost:9000/";
-        var avatarName = "avatar_1.jpg";
-        Mockito.when(properties.getBucket())
-                .thenReturn(bucket);
-        Mockito.when(properties.getExternalHost())
-                .thenReturn(externalHost);
-
-        var login1 = "olgerd";
-        var userUuid1 = "123HTUIR324534DDDRTTE234523VRTEE";
-        var userUuid2 = "GUTIREDFVCX546785FGHYR56744FRTEW";
-        var avatarUrl1 = externalHost + bucket + "/" + userUuid1 + "/" + avatarName;
-        var avatarUrl2 = externalHost + bucket + "/" + userUuid2 + "/" + avatarName;
-
-        var city = new CityDto();
-        city.setName("London");
-        city.setCountry("UK");
-        city.setUuid("VBFRTEYSDFGDD23423FDSDFD5647DFFD");
-        city.setRegion("Greater London");
-        city.setId(1L);
-
-        var userDto = new UserDto();
-        userDto.setId(1L);
-        userDto.setUuid(userUuid1);
-        userDto.setFirstName("Olgerd");
-        userDto.setLastName("Ruyan");
-        userDto.setMiddleName("Omen");
-        userDto.setMsisdn("375291467890");
-        userDto.setEmail("email@gmail.com");
-        userDto.setLogin(login1);
-        userDto.setCity(city);
-        userDto.setAvatarName(avatarName);
-        userDto.setAvatarUrl(avatarUrl1);
-        userDto.setAbout("wtf");
-        userDto.setCreatedAt(LocalDateTime.now());
-        userDto.setSex(UserDto.Sex.MALE);
-        userDto.setStatus(UserDto.Status.ACTIVE);
-        userDto.setBirthdayAt(LocalDateTime.of(1993, 12, 30, 4, 0));
-
-        var userDto1 = new UserDto();
-        userDto1.setId(1L);
-        userDto1.setUuid(userUuid2);
-        userDto1.setFirstName("Olgerd");
-        userDto1.setLastName("Ruyan");
-        userDto1.setMiddleName("Omen");
-        userDto1.setMsisdn("375291467890");
-        userDto1.setEmail("email@gmail.com");
-        userDto1.setLogin("login");
-        userDto1.setCity(city);
-        userDto1.setAvatarName(avatarName);
-        userDto1.setAvatarUrl(avatarUrl2);
-        userDto1.setAbout("wtf");
-        userDto1.setCreatedAt(LocalDateTime.now());
-        userDto1.setSex(UserDto.Sex.MALE);
-        userDto1.setStatus(UserDto.Status.DEACTIVATED);
-        userDto1.setDeactivatedAt(LocalDateTime.now());
-        userDto1.setBirthdayAt(LocalDateTime.of(1993, 12, 30, 4, 0));
-
-        var pair = Pair.of(userDto, userDto1);
-        Mockito.when(userRepo.getUserPairByLoginOrUuid(login1, userUuid2))
-                .thenReturn(pair);
-
-        assertThrows(UserDeactivatedException.class, () -> userService.unsubscribe(login1, userUuid2));
-
-        Mockito.verify(userRepo, Mockito.times(1))
-                .getUserPairByLoginOrUuid(login1, userUuid2);
     }
 
     /**

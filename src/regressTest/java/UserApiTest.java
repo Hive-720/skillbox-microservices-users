@@ -159,16 +159,16 @@ public class UserApiTest extends Base {
         assertEquals(HttpStatus.OK, deleteUserTwoResponse.getStatusCode());
         //-----------------------------------------CHECK-DELETED--------------------------------------------------------
         var userOneDeletedResponse = client.getForEntity(getUserUrlOne, ErrorResponse.class);
-        assertEquals(HttpStatus.BAD_REQUEST, userOneDeletedResponse.getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, userOneDeletedResponse.getStatusCode());
         var deletedOneBody = userOneDeletedResponse.getBody();
         assertNotNull(deletedOneBody);
-        assertEquals(ErrorCode.USER_DEACTIVATED, deletedOneBody.getErrorCode());
+        assertEquals(ErrorCode.USER_NOT_FOUND, deletedOneBody.getErrorCode());
 
         var userTwoDeletedResponse = client.getForEntity(getUserUrlTwo, UserResponse.class);
-        assertEquals(HttpStatus.BAD_REQUEST, userTwoDeletedResponse.getStatusCode());
+        assertEquals(HttpStatus.NOT_FOUND, userTwoDeletedResponse.getStatusCode());
         var deletedTwoBody = userOneDeletedResponse.getBody();
         assertNotNull(deletedTwoBody);
-        assertEquals(ErrorCode.USER_DEACTIVATED, deletedTwoBody.getErrorCode());
+        assertEquals(ErrorCode.USER_NOT_FOUND, deletedTwoBody.getErrorCode());
     }
 
     private HttpHeaders getHeadersWithAccessTokenAndJson(String username) {

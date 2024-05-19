@@ -5,7 +5,6 @@ import autum.com.users.business.user.dto.UpdateUserDto;
 import autum.com.users.business.user.dto.UserDto;
 import autum.com.users.business.user.dto.UserListDto;
 import org.springframework.data.domain.Pageable;
-import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.web.multipart.MultipartFile;
 
 
@@ -25,9 +24,9 @@ public interface UserService {
 
     void updateUserByLogin(UpdateUserDto dto, String login);
 
-    void deactivateUser(String uuid);
+    void deleteUser(String uuid);
 
-    void deactivateUserByLogin(String login);
+    void deleteUserByLogin(String login);
 
     void addAvatarByLogin(String login, MultipartFile image);
 

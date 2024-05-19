@@ -27,7 +27,7 @@ public class UserDto {
     private String avatarUrl;
     private String about;
     private LocalDateTime createdAt;
-    private LocalDateTime deactivatedAt;
+    private LocalDateTime deletedAt;
     private Sex sex;
     private Status status;
     private LocalDateTime birthdayAt;
@@ -94,7 +94,7 @@ public class UserDto {
     public enum Status {
         ACTIVE,
         BLOCKED,
-        DEACTIVATED,
+//        DEACTIVATED,
         DELETED;
 
         public static Status fromInteger(int status) {
@@ -103,9 +103,9 @@ public class UserDto {
                     return ACTIVE;
                 case 2:
                     return BLOCKED;
+//                case 3:
+//                    return DEACTIVATED;
                 case 3:
-                    return DEACTIVATED;
-                case 4:
                     return DELETED;
                 default:
                     throw new IllegalArgumentException("Integer " + status + "not processed!");
@@ -118,10 +118,10 @@ public class UserDto {
                     return 1;
                 case BLOCKED:
                     return 2;
-                case DEACTIVATED:
-                    return 3;
+//                case DEACTIVATED:
+//                    return 3;
                 case DELETED:
-                    return 4;
+                    return 3;
                 default:
                     throw new IllegalArgumentException("Status " + status + "not processed!");
             }

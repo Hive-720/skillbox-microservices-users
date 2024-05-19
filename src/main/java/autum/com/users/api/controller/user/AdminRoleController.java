@@ -44,7 +44,7 @@ public class AdminRoleController {
     @DeleteMapping("/{uuid}")
     @ResponseStatus(code = OK)
     public void delete(@PathVariable String uuid) {
-        userService.deactivateUser(uuid);
+        userService.deleteUser(uuid);
     }
 
     @Operation(summary = "Delete avatar the user")

@@ -20,7 +20,7 @@ public class SwaggerConfig {
                                 .getComponents()
                                 .addSecuritySchemes("Authorization", new SecurityScheme()
                                         .in(SecurityScheme.In.HEADER)
-                                        .type(SecurityScheme.Type.HTTP)
+                                        .type(SecurityScheme.Type.HTTP) //TODO https?
                                         .scheme("bearer")
                                         .name("JWT")
                                 ))

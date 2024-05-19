@@ -43,7 +43,7 @@
                 <constraints nullable="false"/>
             </column>
             <column name="birthday_at" type="TIMESTAMP"/>
-            <column name="deactivated_at" type="TIMESTAMP"/>
+            <column name="deleted_at" type="TIMESTAMP"/>
         </createTable>
 
         <createIndex tableName="users" indexName="users_uuid_idx">

@@ -38,7 +38,7 @@ public class User {
     private String avatarName;
     private String about;
     private LocalDateTime createdAt;
-    private LocalDateTime deactivatedAt;
+    private LocalDateTime deletedAt;
     //TODO blockedAt?
     private Integer sex;
     private Integer status;

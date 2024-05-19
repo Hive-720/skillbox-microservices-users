@@ -18,33 +18,33 @@ public interface UserRepositoryDb extends PagingAndSortingRepository<User, Long>
             "(SELECT COUNT(*) AS subscribers FROM subscriptions subs WHERE u.id = subs.to_user_id), " +
             "(SELECT COUNT(*) AS subscriptions FROM subscriptions subs WHERE u.id = subs.user_id) " +
             "FROM users u " +
-            "WHERE u.uuid = :uuid AND u.status <> 4", nativeQuery = true)
+            "WHERE u.uuid = :uuid AND u.status <> 3", nativeQuery = true)
     User findByUuidWithSubscrCount(String uuid);
 
     @Query(value = "SELECT u.*, " +
             "(SELECT COUNT(*) AS subscribers FROM subscriptions subs WHERE u.id = subs.to_user_id), " +
             "(SELECT COUNT(*) AS subscriptions FROM subscriptions subs WHERE u.id = subs.user_id) " +
             "FROM users u " +
-            "WHERE u.login = :login AND u.status <> 4", nativeQuery = true)
+            "WHERE u.login = :login AND u.status <> 3", nativeQuery = true)
     User findByLoginWithSubscrCount(String login);
 
+    //TODO скрыть удаленных
     @Query(value = "SELECT * FROM users WHERE " +
             "to_tsvector('simple', first_name) || to_tsvector('simple', last_name) @@ to_tsquery('simple', :name)",
             nativeQuery = true)
     Page<User> findByName(String name, Pageable pageable);
 
+    //TODO удаленные пользователи не должны учитываться
     User findByUuid(String uuid);
 
+    //TODO удаленные пользователи не должны учитываться
     User findByLogin(String login);
 
+    //TODO удаленные пользователи не должны учитываться
     boolean existsByLoginOrEmail(String login, String email);
 
+    //TODO удаленные пользователи не должны учитываться
     List<User> findAllByLoginOrUuid(String login, String uuid);
-
-//    SELECT s.to_user_id, u.uuid, u.first_name, u.last_name, u.status, u.avatar_name
-//    FROM users_scheme.subscriptions AS s
-//    LEFT JOIN users_scheme.users AS u ON s.to_user_id = u.id
-//    WHERE s.user_id = 1
 
     @Query(value = "SELECT u.* " +
             "FROM subscriptions AS s " +

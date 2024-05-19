@@ -30,6 +30,7 @@ public class UserRoleController {
     private final UserService userService;
     private final Mapper mapper;
 
+    //TODO все же нужно пересмотреть подход, брать uuid из access-token
     @Operation(summary = "Create a user")
     @PostMapping("/yourself/create")
     @ResponseStatus(code = OK)
@@ -65,7 +66,7 @@ public class UserRoleController {
     @ResponseStatus(code = OK)
     public void delete(@AuthenticationPrincipal Jwt jwt) {
         var login = getLogin(jwt);
-        userService.deactivateUserByLogin(login);
+        userService.deleteUserByLogin(login);
     }
 
     //TODO запрос на откат временного удаления

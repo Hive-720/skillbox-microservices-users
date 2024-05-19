@@ -6,7 +6,6 @@ import autum.com.users.business.user.exception.NotSubscribedException;
 import autum.com.users.business.user.exception.SubscribeYourselfException;
 import autum.com.users.business.user.exception.UnsubscribeYourselfException;
 import autum.com.users.business.user.exception.UserBlockedException;
-import autum.com.users.business.user.exception.UserDeactivatedException;
 import autum.com.users.business.user.exception.UserNotFoundException;
 import org.springframework.security.access.AccessDeniedException;
 import lombok.AllArgsConstructor;
@@ -40,16 +39,6 @@ public class CustomExceptionHandler {
         var code = USER_NOT_FOUND;
         var msg = messageSource.getMessage(code.name(), null, locale);
         return new ErrorResponse(code, msg);
-    }
-
-    @ResponseBody
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    @ExceptionHandler(UserDeactivatedException.class)
-    public ErrorResponse deactivateUser(UserDeactivatedException e, Locale locale) {
-        log.trace("User {} {} deactivated", e.getFirstName(), e.getLastName());
-        var code = USER_DEACTIVATED;
-        var msg = messageSource.getMessage(code.name(), null, locale);
-        return new ErrorResponse(code, msg, Map.of("firstName", e.getFirstName(), "lastName", e.getLastName()));
     }
 
     @ResponseBody
