@@ -92,7 +92,7 @@ public class UserRoleController {
     @PostMapping("/{uuid}/subscribe")
     @ResponseStatus(OK)
     public void subscribe(@PathVariable("uuid") String targetUuid, @AuthenticationPrincipal Jwt jwt) {
-    var login = getLogin(jwt);
+        var login = getLogin(jwt);
         userService.subscribe(login, targetUuid);
     }
 
