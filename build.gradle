@@ -4,8 +4,8 @@ plugins {
     id 'io.spring.dependency-management' version '1.0.15.RELEASE'
     id "nebula.integtest" version "9.6.3"
     id "checkstyle"
-//    id "org.sonarqube" version "4.4.1.3373"
-//    id "jacoco"
+    id "org.sonarqube" version "5.0.0.4638"
+    id "jacoco"
 }
 
 group = 'autum.com'
@@ -103,24 +103,41 @@ test {
     jvmArgs "-javaagent:${classpath.find { it.name.contains("jmockit") }.absolutePath}"
 }
 
-//jacocoTestReport {
-//    reports {
-//        xml.enabled true
-//    }
-//}
-//test.finalizedBy jacocoTestReport
+jacocoTestReport {
+    reports {
+        xml.required = true
+    }
+}
+test.finalizedBy jacocoTestReport
+test.finalizedBy jacocoTestCoverageVerification
+
+jacocoTestCoverageVerification {
+    violationRules {
+        rule {
+            limit {
+                minimum = 0.50
+            }
+        }
+    }
+}
 
 checkstyle {
     toolVersion = '10.3.3'
     maxWarnings = 1000
 }
 
-//sonarqube {
-//    properties {
-//        property "sonar.projectKey", "java_sonar"
-//        property "sonar.organization", "autum_moren"
-//    }
-//}
+sonarqube {
+    properties {
+        property "sonar.projectKey", "skillbox-users"
+        property "sonar.organization", "autum_moren"
+        property "sonar.login", "admin"
+        property "sonar.password", "admin123"
+//        sonar.token ""
+        property "sonar.host.url", "http://localhost:9000"
+        property "sonar.qualitygate.wait", true
+        property "sonar.java.coveragePlugin", "jacoco"
+    }
+}
 
 tasks.named('test') {
     useJUnitPlatform()
@@ -128,7 +145,8 @@ tasks.named('test') {
         jvmArgs "-Dspring.profiles.active=test"
     }
 }
-//tasks.named('sonarqube').configure {dependsOn test}
+
+tasks.named('sonarqube').configure {dependsOn test}
 
 tasks.named('integrationTest') {
     doFirst {

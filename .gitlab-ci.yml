@@ -1,10 +1,10 @@
 stages:
   - test
+  - sonarqube
   - integrationTest
   - smokeTest
   - regressTest
   - performanceTest
-  - sonarqube-check
   - deployArtifact
 
 variables:
@@ -14,6 +14,19 @@ test:
   stage: test
   script:
     - gradle test
+
+analysis:
+  stage: sonarqube
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  script: gradle sonarqube
+  rules:
+    - if: '$CI_BUILD_REF_NAME != "master" && $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
 integration_test:
   stage: integrationTest
@@ -56,15 +69,3 @@ artifactory:
 #  when: manual
 #  only:
 #    - develop
-
-
-
-#build-check:
-#  stage: test
-##  cache:
-##    key: "${CI_JOB_NAME}"
-##    path:
-##      - .sonar/cache
-#  script: gradle sonarqube -Dsonar.qualitygate.wait=true
-#  rules:
-#    - if: '$CI_BUILD_REF_NAME != "master" && $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'

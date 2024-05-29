@@ -161,6 +161,11 @@ services:
       -c ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
 
 
+  sonarqube:
+    image: sonarqube
+    ports:
+      - "9000:9000"
+
 volumes:
   file_data:
   pgadmin_data:
