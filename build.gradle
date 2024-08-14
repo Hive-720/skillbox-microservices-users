@@ -8,7 +8,7 @@ plugins {
     id "jacoco"
 }
 
-group = 'autum.com'
+group = 'com.autum'
 version = '1.0.0-SNAPSHOT'
 
 def jmockitVersion = '1.49'
@@ -88,6 +88,7 @@ dependencies {
     testImplementation 'org.testcontainers:postgresql:1.17.6'
     testImplementation 'com.github.dasniko:testcontainers-keycloak:2.6.0'
 //    testImplementation 'org.testcontainers:junit-jupiter:1.19.7'
+    testImplementation 'org.mockito:mockito-inline:2.7.21'
 
     runtimeOnly 'org.postgresql:postgresql'
     implementation 'org.liquibase:liquibase-core'
@@ -185,4 +186,10 @@ task regressTest(type: Test) {
 
     testClassesDirs = sourceSets.regressTest.output.classesDirs
     classpath = sourceSets.regressTest.runtimeClasspath
+}
+
+tasks.register('printVersion') {
+    doLast {
+        println "$version"
+    }
 }

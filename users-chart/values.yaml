@@ -1,0 +1,41 @@
+namespace: default
+
+name: users
+port: 19922
+replicas: 1
+restartPolicy: Always
+profile: default
+
+service:
+  cluster_port: 19922
+  external_port: 19922
+vf:
+container:
+  port: 19922
+postgres:
+  url: jdbc:postgresql://postgres-internal-svc:5432/Users?currentSchema=users-schema
+  schema: users-schema
+  database: Users
+
+logging:
+  level: TRACE
+  zipkin:
+    url: http://zipkin-internal-svc:9411
+  sleuth:
+    enabled: true
+oauth2:
+  url: https://keycloak-internal-svc:8443/realms/social-network-app
+
+aws_storage:
+  bucket: user-photo
+  region: rus
+  signer: AWSS3V4SignerType
+  endpoint: https://minio-internal-svc:9000
+  external_host: https://localhost:9000
+  protocol: HTTPS
+
+ssl:
+  key_alias: users_service
+  key_store: classpath:users-keystore.jks
+  key_store_password: secret
+  key_store_type: jks

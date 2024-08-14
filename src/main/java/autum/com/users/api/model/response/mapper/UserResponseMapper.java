@@ -17,4 +17,6 @@ public interface UserResponseMapper extends MainMapper<UserDto, UserResponse>, T
     })
     @Override
     UserResponse map(UserDto dto);
+
+
 }

@@ -6,6 +6,7 @@ stages:
   - regressTest
   - performanceTest
   - deployArtifact
+  - deploy
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
@@ -55,17 +56,69 @@ performance_test:
     - docker compose down --volumes
   when: manual
 
+
+get-version:
+  script:
+    - echo "VERSION=$(gradle -q printVersion)" >> build.env
+  artifacts:
+    reports:
+      dotenv: build.env
+
 artifactory:
   stage: deployArtifact
   script:
     - gradle bootJar
     - echo ${CI_ARTIFACTORY_PASSWORD} | docker login -u autum --password-stdin registry.gitlab.com/skillbox-microservices1/users-service
-    - docker build -t registry.gitlab.com/skillbox-microservices1/users-service/users-service:1.0.0-SNAPSHOT .
-    - docker push registry.gitlab.com/skillbox-microservices1/users-service/users-service:1.0.0-SNAPSHOT
+    - docker build -t registry.gitlab.com/skillbox-microservices1/users-service/users-service:$VERSION .
+    - docker push registry.gitlab.com/skillbox-microservices1/users-service/users-service:$VERSION
+  needs:
+    - job: get-version
+      artifacts: true
 
-#deploy-to-dev:
-#  variables:
-#    ENV: develop
-#  when: manual
-#  only:
-#    - develop
+deploy-to-feature:
+  stage: deploy
+  when: manual
+  rules:
+    - if: '$CI_COMMIT_REF_NAME != "develop" && $CI_COMMIT_REF_NAME != "master" && $CI_COMMIT_REF_NAME !~ /^.*release.*$/'
+  script:
+    - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-feature.yaml;
+  needs:
+    - job: get-version
+      artifacts: true
+
+deploy-to-dev:
+  stage: deploy
+  when: manual
+  only:
+    - develop
+  script:
+    - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-dev.yaml
+  needs:
+    - job: get-version
+      artifacts: true
+
+deploy-to-pre-prod:
+  stage: deploy
+  when: manual
+  rules:
+    - if: '$CI_COMMIT_REF_NAME =~ /^.*release.*$/'
+  script:
+    - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-preprod.yaml
+  needs:
+    - job: get-version
+      artifacts: true
+
+deploy-to-prod:
+  stage: deploy
+  when: manual
+  only:
+    - master
+  script:
+    - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-prod.yaml
+  needs:
+    - job: get-version
+      artifacts: true

@@ -26,7 +26,7 @@ public class AdminApiTest extends Base {
     @LocalServerPort
     private int port;
 
-    private String base_url;
+    private String baseUrl;
     private HttpHeaders headersWithToken;
 
     @Autowired
@@ -43,12 +43,12 @@ public class AdminApiTest extends Base {
             storage.createBucket(storageProperties.getBucket());
         }
         headersWithToken = getHeadersWithAccessTokenAndJson();
-        base_url = TRANSFER_PROTOCOL + "://localhost:" + port + "/api/v1/admin/users";
+        baseUrl = TRANSFER_PROTOCOL + "://localhost:" + port + "/api/v1/admin/users";
     }
 
     @Test
     public void createUser() {
-        var url = base_url + "/create";
+        var url = baseUrl + "/create";
         var requestBody = new CreateUserByAdminRequest();
         requestBody.setLogin("romb");
         requestBody.setEmail("romb@gmail.com");
@@ -67,7 +67,7 @@ public class AdminApiTest extends Base {
     @Test
     public void getUser() {
         var userUUid = "R3345EER34IJREI23423JERI234EF5VB";
-        var url = base_url + "/" + userUUid;
+        var url = baseUrl + "/" + userUUid;
         var httpEntity = new HttpEntity<>(null, headersWithToken);
         var response = client.exchange(url, HttpMethod.GET, httpEntity, UserResponse.class);
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -79,7 +79,7 @@ public class AdminApiTest extends Base {
     @Test
     public void deleteUser() {
         var userUUid = "11345EER34IJREI23423JERI234EF5VB";
-        var url = base_url + "/" + userUUid;
+        var url = baseUrl + "/" + userUUid;
         var httpEntity = new HttpEntity<>(null, headersWithToken);
         var response = client.exchange(url, HttpMethod.DELETE, httpEntity, Void.class);
         assertEquals(HttpStatus.OK, response.getStatusCode());
@@ -89,7 +89,7 @@ public class AdminApiTest extends Base {
     @Test
     public void deleteAvatar() {
         var userUUid = "22345EER34IJREI23423JERI234EF5VB";
-        var url = base_url + "/" + userUUid + "/avatar";
+        var url = baseUrl + "/" + userUUid + "/avatar";
         var httpEntity = new HttpEntity<>(null, headersWithToken);
         var response = client.exchange(url, HttpMethod.DELETE, httpEntity, Void.class);
         assertEquals(HttpStatus.OK, response.getStatusCode());

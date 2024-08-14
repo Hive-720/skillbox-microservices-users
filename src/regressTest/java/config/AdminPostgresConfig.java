@@ -15,9 +15,9 @@ public class AdminPostgresConfig {
 
     @Bean
     public DataSourceInitializer dataSourceInitializer(@Qualifier("dataSource") DataSource dataSource) {
-        ResourceDatabasePopulator resourceDatabasePopulator = new ResourceDatabasePopulator();
+        var resourceDatabasePopulator = new ResourceDatabasePopulator();
         resourceDatabasePopulator.addScript(new ClassPathResource("postgres/data-for-admin-test.sql"));
-        DataSourceInitializer dataSourceInitializer = new DataSourceInitializer();
+        var dataSourceInitializer = new DataSourceInitializer();
         dataSourceInitializer.setDataSource(dataSource);
         dataSourceInitializer.setDatabasePopulator(resourceDatabasePopulator);
         return dataSourceInitializer;

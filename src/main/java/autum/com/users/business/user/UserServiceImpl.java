@@ -1,5 +1,6 @@
 package autum.com.users.business.user;
 
+import autum.com.users.business.exception.InternalErrorException;
 import autum.com.users.business.user.exception.AlreadySubscribedException;
 import autum.com.users.business.user.exception.NotSubscribedException;
 import autum.com.users.business.user.exception.SubscribeYourselfException;
@@ -156,7 +157,7 @@ public class UserServiceImpl implements UserService {
             photoStorage.put(path, tempFile);
             tempFile.deleteOnExit();
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            throw new InternalErrorException(e);
         }
     }
 
@@ -173,7 +174,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Transactional
-    protected void checkUserAndDeleteAvatar(UserDto user) {
+    public void checkUserAndDeleteAvatar(UserDto user) {
         checkUser(user);
         var avatarName = user.getAvatarName();
         user.setAvatarName(null);
@@ -222,7 +223,7 @@ public class UserServiceImpl implements UserService {
     }
 
     private void checkYourselfSubscr(String login, String targetLogin) {
-        if(targetLogin.equals(login)) {
+        if (targetLogin.equals(login)) {
             throw new SubscribeYourselfException();
         }
     }
