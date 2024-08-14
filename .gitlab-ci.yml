@@ -1,23 +1,18 @@
 stages:
   - test
-  - sonarqube
-  - integrationTest
-  - smokeTest
-  - regressTest
-  - performanceTest
-  - deployArtifact
+  - build
   - deploy
 
 variables:
   GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
-test:
+unit_test:
   stage: test
   script:
     - gradle test
 
-analysis:
-  stage: sonarqube
+sonarqube:
+  stage: test
   variables:
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
     GIT_DEPTH: "0"
@@ -30,22 +25,22 @@ analysis:
     - if: '$CI_BUILD_REF_NAME != "master" && $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
 integration_test:
-  stage: integrationTest
+  stage: test
   script:
     - gradle integTest
 
 smoke_test:
-  stage: smokeTest
+  stage: test
   script:
     - gradle smokeTest
 
 regress_test:
-  stage: regressTest
+  stage: test
   script:
     - gradle regressTest
 
 performance_test:
-  stage: performanceTest
+  stage: test
   script:
     - bzt taurus_config.yaml
   before_script:
@@ -56,8 +51,8 @@ performance_test:
     - docker compose down --volumes
   when: manual
 
-
 get-version:
+  stage: build
   script:
     - echo "VERSION=$(gradle -q printVersion)" >> build.env
   artifacts:
@@ -65,7 +60,7 @@ get-version:
       dotenv: build.env
 
 artifactory:
-  stage: deployArtifact
+  stage: build
   script:
     - gradle bootJar
     - echo ${CI_ARTIFACTORY_PASSWORD} | docker login -u autum --password-stdin registry.gitlab.com/skillbox-microservices1/users-service
@@ -84,6 +79,10 @@ deploy-to-feature:
     - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
     - helm upgrade social-network-users users-chart/ -f users-chart/values-feature.yaml;
   needs:
+    - job: unit_test
+    - job: sonarqube
+    - job: integration_test
+    - job: artifactory
     - job: get-version
       artifacts: true
 
@@ -96,6 +95,10 @@ deploy-to-dev:
     - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
     - helm upgrade social-network-users users-chart/ -f users-chart/values-dev.yaml
   needs:
+    - job: unit_test
+    - job: sonarqube
+    - job: integration_test
+    - job: artifactory
     - job: get-version
       artifacts: true
 
@@ -108,6 +111,12 @@ deploy-to-pre-prod:
     - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
     - helm upgrade social-network-users users-chart/ -f users-chart/values-preprod.yaml
   needs:
+    - job: unit_test
+    - job: sonarqube
+    - job: integration_test
+    - job: artifactory
+    - job: smoke_test
+    - job: regress_test
     - job: get-version
       artifacts: true
 
@@ -120,5 +129,8 @@ deploy-to-prod:
     - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
     - helm upgrade social-network-users users-chart/ -f users-chart/values-prod.yaml
   needs:
+    - job: unit_test
+    - job: integration_test
+    - job: artifactory
     - job: get-version
       artifacts: true
