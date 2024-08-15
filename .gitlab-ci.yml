@@ -4,6 +4,9 @@ stages:
   - build
   - deploy
 
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
 unit_test:
   stage: test
   script:
