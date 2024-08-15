@@ -10,6 +10,7 @@ variables:
 unit_test:
   stage: test
   script:
+    - echo "$HOME/.kube/config"
     - gradle test
 
 module_test:
