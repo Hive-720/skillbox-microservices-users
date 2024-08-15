@@ -1,43 +1,37 @@
 stages:
   - test
+  - analysis
   - build
   - deploy
-
-variables:
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
 
 unit_test:
   stage: test
   script:
     - gradle test
 
-sonarqube:
-  stage: test
-  variables:
-    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
-    GIT_DEPTH: "0"
-  cache:
-    key: "${CI_JOB_NAME}"
-    paths:
-      - .sonar/cache
-  script: gradle sonarqube
-  rules:
-    - if: '$CI_BUILD_REF_NAME != "master" && $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
-
-integration_test:
+module_test:
   stage: test
   script:
     - gradle integTest
+  needs:
+    - job: unit_test
 
 smoke_test:
   stage: test
   script:
     - gradle smokeTest
+  needs:
+    - job: unit_test
+    - job: module_test
 
 regress_test:
   stage: test
   script:
     - gradle regressTest
+  needs:
+    - job: unit_test
+    - job: module_test
+    - job: smoke_test
 
 performance_test:
   stage: test
@@ -50,6 +44,24 @@ performance_test:
   after_script:
     - docker compose down --volumes
   when: manual
+  needs:
+    - job: unit_test
+    - job: module_test
+    - job: smoke_test
+    - job: regress_test
+
+sonarqube:
+  stage: analysis
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  script: gradle sonarqube
+  rules:
+    - if: '$CI_BUILD_REF_NAME != "master" && $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
 
 get-version:
   stage: build
@@ -77,11 +89,11 @@ deploy-to-feature:
     - if: '$CI_COMMIT_REF_NAME != "develop" && $CI_COMMIT_REF_NAME != "master" && $CI_COMMIT_REF_NAME !~ /^.*release.*$/'
   script:
     - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
-    - helm upgrade social-network-users users-chart/ -f users-chart/values-feature.yaml;
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-feature.yaml --namespace sn-feature;
   needs:
     - job: unit_test
     - job: sonarqube
-    - job: integration_test
+    - job: module_test
     - job: artifactory
     - job: get-version
       artifacts: true
@@ -93,11 +105,11 @@ deploy-to-dev:
     - develop
   script:
     - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
-    - helm upgrade social-network-users users-chart/ -f users-chart/values-dev.yaml
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-dev.yaml --namespace sn-dev
   needs:
     - job: unit_test
     - job: sonarqube
-    - job: integration_test
+    - job: module_test
     - job: artifactory
     - job: get-version
       artifacts: true
@@ -109,11 +121,11 @@ deploy-to-pre-prod:
     - if: '$CI_COMMIT_REF_NAME =~ /^.*release.*$/'
   script:
     - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
-    - helm upgrade social-network-users users-chart/ -f users-chart/values-preprod.yaml
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-preprod.yaml --namespace sn-preprod
   needs:
     - job: unit_test
     - job: sonarqube
-    - job: integration_test
+    - job: module_test
     - job: artifactory
     - job: smoke_test
     - job: regress_test
@@ -127,10 +139,10 @@ deploy-to-prod:
     - master
   script:
     - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
-    - helm upgrade social-network-users users-chart/ -f users-chart/values-prod.yaml
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-prod.yaml --namespace sn-prod
   needs:
     - job: unit_test
-    - job: integration_test
+    - job: module_test
     - job: artifactory
     - job: get-version
       artifacts: true

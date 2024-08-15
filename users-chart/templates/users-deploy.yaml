@@ -20,7 +20,7 @@ items:
           restartPolicy: {{ .Values.restartPolicy }}
           containers:
             - name: {{ .Values.name }}
-              image: registry.gitlab.com/skillbox-microservices1/users-service/users-service{{ .Chart.AppVersion }}
+              image: 'registry.gitlab.com/skillbox-microservices1/users-service/users-service:'{{ .Chart.AppVersion }}
               env:
                 - name: server.port
                   value: "{{ .Values.port }}"
