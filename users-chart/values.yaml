@@ -9,7 +9,7 @@ profile: default
 service:
   cluster_port: 19922
   external_port: 19922
-vf:
+
 container:
   port: 19922
 postgres:
