@@ -1,0 +1,32 @@
+server:
+  ssl:
+    key-alias: users_service
+    key-store: classpath:users-keystore.jks
+    key-store-password: secret
+    key-store-type: jks
+
+#    trust-store: classpath:truststore.jks
+#    trust-store-password: secret
+#    trust-store-type: jks
+    enabled: true
+#    client-auth: need
+
+spring:
+  data:
+    jpa:
+      repositories:
+        enabled: true
+  datasource:
+    url: jdbc:postgresql://localhost:5433/Users?currentSchema=users_scheme
+    username: postgres
+    password: 123
+    driver-class-name: org.postgresql.Driver
+  liquibase:
+    url: jdbc:postgresql://localhost:5433/Users?currentSchema=users_scheme
+    user: postgres
+    password: 123
+    driver-class-name: org.postgresql.Driver
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+    default-schema: users_scheme
+#  zipkin:
+#    enabled: false

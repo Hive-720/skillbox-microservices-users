@@ -1,0 +1,14 @@
+package autum.com.users.api.error;
+
+public enum ErrorCode {
+    USER_NOT_FOUND,
+    USER_DEACTIVATED,
+    USER_BLOCKED,
+    INVALID_MEDIA_TYPE,
+    ACCESS_DENIED,
+    SUBSCRIBE_YOURSELF,
+    UNSUBSCRIBE_YOURSELF,
+    ALREADY_SUBSCRIBED,
+    NOT_SUBSCRIBED,
+    INTERNAL_ERROR
+}

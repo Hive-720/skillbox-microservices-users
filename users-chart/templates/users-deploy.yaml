@@ -1,0 +1,126 @@
+apiVersion: v1
+kind: List
+items:
+
+  - apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: {{ .Values.name }}
+      namespace: {{ .Values.namespace }}
+    spec:
+      replicas: {{ .Values.replicas }}
+      selector:
+        matchLabels:
+          app: {{ .Values.name }}
+      template:
+        metadata:
+          labels:
+            app: {{ .Values.name }}
+        spec:
+          restartPolicy: {{ .Values.restartPolicy }}
+          containers:
+            - name: {{ .Values.name }}
+              image: 'registry.gitlab.com/skillbox-microservices1/users-service/users-service:{{ .Chart.AppVersion }}'
+              env:
+                - name: server.port
+                  value: "{{ .Values.port }}"
+                - name: server.ssl.key-alias
+                  value: {{ .Values.ssl.key_alias }}
+                - name: server.ssl.key-store
+                  value: {{ .Values.ssl.key_store }}
+                - name: server.ssl.key-store-password
+                  value: {{ .Values.ssl.key_store_password }}
+                - name: server.ssl.key-store-type
+                  value: {{ .Values.ssl.key_store_type }}
+                - name: aws-storage.endpoint
+                  value: {{ .Values.aws_storage.endpoint }}
+                - name: aws-storage.external-host
+                  value: {{ .Values.aws_storage.external_host }}
+                - name: aws-storage.singer
+                  value: {{ .Values.aws_storage.signer }}
+                - name: aws-storage.access-key
+                  valueFrom:
+                    secretKeyRef:
+                      name: minio-credentials-secret
+                      key: username
+                - name: aws-storage.secret-key
+                  valueFrom:
+                    secretKeyRef:
+                      name: minio-credentials-secret
+                      key: password
+                - name: aws-storage.region
+                  value: {{ .Values.aws_storage.region }}
+                - name: aws-storage.bucket
+                  value: {{ .Values.aws_storage.bucket }}
+                - name: aws-storage.protocol
+                  value: {{ .Values.aws_storage.protocol }}
+                - name: spring.profiles.active
+                  value: {{ .Values.profile }}
+                - name: spring.datasource.url
+                  value: {{ .Values.postgres.url }}
+                - name: spring.datasource.username
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-credentials-secret
+                      key: username
+                - name: spring.datasource.password
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-credentials-secret
+                      key: password
+                - name: spring.liquibase.url
+                  value: {{ .Values.postgres.url }}
+                - name: spring.liquibase.user
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-credentials-secret
+                      key: username
+                - name: spring.liquibase.password
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-credentials-secret
+                      key: password
+                - name: spring.liquibase.default-schema
+                  value: {{ .Values.postgres.schema }}
+                - name: spring.sleuth.enabled
+                  value: "{{ .Values.logging.sleuth.enabled }}"
+                - name: spring.zipkin.base-url
+                  value: {{ .Values.logging.zipkin.url }}
+                - name: spring.oauth2.resourceserver.jwt.issuer-uri
+                  value: {{ .Values.oauth2.url }}
+                - name: logging.level.autum.com.users
+                  value: {{ .Values.logging.level }}
+              ports:
+                - containerPort: {{ .Values.container.port }}
+
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      namespace: {{ .Values.namespace }}
+      name: {{ .Values.name }}-svc
+      labels:
+        app: {{ .Values.name }}
+    spec:
+      type: LoadBalancer
+      ports:
+        - port: {{ .Values.service.external_port }}
+          targetPort: {{ .Values.container.port }}
+          name: web
+      selector:
+        app: {{ .Values.name }}
+
+  - apiVersion: v1
+    kind: Service
+    metadata:
+      namespace: {{ .Values.namespace }}
+      name: {{ .Values.name }}-internal-svc
+      labels:
+        app: {{ .Values.name }}
+    spec:
+      type: ClusterIP
+      ports:
+        - port: {{ .Values.service.cluster_port }}
+          targetPort: {{ .Values.container.port }}
+          name: tcp
+      selector:
+        app: {{ .Values.name }}
