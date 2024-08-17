@@ -25,7 +25,7 @@ public class CityController {
     private final CityService cityService;
     private final Mapper mapper;
 
-    @Operation(summary = "Find city by name")
+    @Operation(summary = "Get a list of comments")
     @GetMapping("/{name}")
     public List<CityResponse> findCity(@PathVariable String name, Pageable pageable) {
         var list = cityService.findCityByName(name, pageable);
