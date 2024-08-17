@@ -1,0 +1,15 @@
+server:
+  ssl:
+    key-alias: users_service
+    key-store: classpath:users-keystore.jks
+    key-store-password: secret
+    key-store-type: jks
+
+spring:
+  data:
+    jpa:
+      repositories:
+        enabled: true
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+    enabled: true

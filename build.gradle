@@ -1,0 +1,195 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '2.7.17'
+    id 'io.spring.dependency-management' version '1.0.15.RELEASE'
+    id "nebula.integtest" version "9.6.3"
+    id "checkstyle"
+    id "org.sonarqube" version "5.0.0.4638"
+    id "jacoco"
+}
+
+group = 'com.autum'
+version = '1.0.0'
+
+def jmockitVersion = '1.49'
+def mapstructVersion = '1.5.3.Final'
+def springCloudVersion = '2021.0.9'
+
+java {
+    sourceCompatibility = '11'
+}
+
+sourceSets {
+    smokeTest {
+        java {
+            srcDirs = ['src/smokeTest/java']
+        }
+        resources {
+            srcDirs = ['src/smokeTest/resources']
+        }
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+    regressTest {
+        java {
+            srcDirs = ['src/regressTest/java']
+        }
+        resources {
+            srcDirs = ['src/regressTest/resources']
+        }
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    smokeTestImplementation.extendsFrom testImplementation
+    smokeTestRuntimeOnly.extendsFrom testRuntimeOnly
+    regressTestImplementation.extendsFrom testImplementation
+    regressTestRuntimeOnly.extendsFrom testRuntimeOnly
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencyManagement {
+    imports {
+        mavenBom "org.springframework.cloud:spring-cloud-dependencies:$springCloudVersion"
+    }
+}
+
+bootRun {
+    jvmArgs = [
+            "-Djavax.net.ssl.trustStore=truststore.jks",
+            "-Djavax.net.ssl.trustStorePassword=secret"
+    ]
+}
+
+
+dependencies {
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+
+    implementation "org.mapstruct:mapstruct:$mapstructVersion"
+    annotationProcessor "org.mapstruct:mapstruct-processor:$mapstructVersion"
+
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
+
+    testImplementation "org.jmockit:jmockit:$jmockitVersion"
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.9.2'
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.2'
+    testImplementation 'org.junit.jupiter:junit-jupiter-engine:5.9.2'
+    testImplementation 'org.testcontainers:postgresql:1.17.6'
+    testImplementation 'com.github.dasniko:testcontainers-keycloak:2.6.0'
+//    testImplementation 'org.testcontainers:junit-jupiter:1.19.7'
+    testImplementation 'org.mockito:mockito-inline:2.7.21'
+
+    runtimeOnly 'org.postgresql:postgresql'
+    implementation 'org.liquibase:liquibase-core'
+    implementation 'org.springdoc:springdoc-openapi-ui:1.7.0'
+
+    implementation 'com.amazonaws:aws-java-sdk:1.12.619'
+    implementation "org.springframework.cloud:spring-cloud-dependencies:$springCloudVersion"
+    implementation 'org.springframework.cloud:spring-cloud-starter-sleuth'
+    implementation 'org.springframework.cloud:spring-cloud-starter-zipkin:2.2.8.RELEASE'
+}
+
+test {
+    jvmArgs "-javaagent:${classpath.find { it.name.contains("jmockit") }.absolutePath}"
+}
+
+jacocoTestReport {
+    reports {
+        xml.required = true
+    }
+}
+test.finalizedBy jacocoTestReport
+test.finalizedBy jacocoTestCoverageVerification
+
+jacocoTestCoverageVerification {
+    violationRules {
+        rule {
+            limit {
+                minimum = 0.50
+            }
+        }
+    }
+}
+
+checkstyle {
+    toolVersion = '10.3.3'
+    maxWarnings = 1000
+}
+
+sonarqube {
+    properties {
+        property "sonar.projectKey", "skillbox-users"
+        property "sonar.organization", "autum_moren"
+        property "sonar.login", "admin"
+        property "sonar.password", "admin123"
+//        sonar.token ""
+        property "sonar.host.url", "http://localhost:9000"
+        property "sonar.qualitygate.wait", true
+        property "sonar.java.coveragePlugin", "jacoco"
+    }
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    doFirst {
+        jvmArgs "-Dspring.profiles.active=test"
+    }
+}
+
+tasks.named('sonarqube').configure {dependsOn test}
+
+tasks.named('integrationTest') {
+    doFirst {
+        jvmArgs = [
+                "-Dspring.profiles.active=integ",
+                "-Djavax.net.ssl.trustStore=truststore.jks",
+                "-Djavax.net.ssl.trustStorePassword=secret"
+        ]
+    }
+    useJUnitPlatform()
+}
+
+task smokeTest(type: Test) {
+    description = 'Runs smoke tests'
+    group = 'verification'
+
+    useJUnitPlatform()
+
+    systemProperty "spring.profiles.active", "smokeTest"
+    systemProperty "javax.net.ssl.trustStore", "truststore.jks"
+    systemProperty "javax.net.ssl.trustStorePassword", "secret"
+
+    testClassesDirs = sourceSets.smokeTest.output.classesDirs
+    classpath = sourceSets.smokeTest.runtimeClasspath
+}
+
+task regressTest(type: Test) {
+    description = 'Runs regress tests'
+    group = 'verification'
+
+    useJUnitPlatform()
+
+    systemProperty "spring.profiles.active", "regressTest"
+    systemProperty "javax.net.ssl.trustStore", "truststore.jks"
+    systemProperty "javax.net.ssl.trustStorePassword", "secret"
+
+    testClassesDirs = sourceSets.regressTest.output.classesDirs
+    classpath = sourceSets.regressTest.runtimeClasspath
+}
+
+tasks.register('printVersion') {
+    doLast {
+        println "$version"
+    }
+}

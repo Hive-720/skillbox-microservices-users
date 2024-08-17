@@ -1,0 +1,25 @@
+server:
+  ssl:
+    key-alias: users_service
+    key-store: classpath:users-keystore.jks
+    key-store-password: secret
+    key-store-type: jks
+
+spring:
+  data:
+    jpa:
+      repositories:
+        enabled: true
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+    enabled: true
+#  jpa:
+#    show-sql: true
+#    properties:
+#      hibernate:
+#        format_sql: true
+#        use_sql_comments: false
+#
+#logging:
+#  level:
+#    org.hibernate.type: trace

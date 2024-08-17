@@ -1,0 +1,151 @@
+stages:
+  - test
+  - analysis
+  - build
+  - deploy
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+
+unit_test:
+  stage: test
+  script:
+    - gradle test
+
+module_test:
+  stage: test
+  script:
+    - gradle integTest
+  needs:
+    - job: unit_test
+
+smoke_test:
+  stage: test
+  script:
+    - gradle smokeTest
+  needs:
+    - job: unit_test
+    - job: module_test
+
+regress_test:
+  stage: test
+  script:
+    - gradle regressTest
+  needs:
+    - job: unit_test
+    - job: module_test
+    - job: smoke_test
+
+performance_test:
+  stage: test
+  script:
+    - bzt taurus_config.yaml
+  before_script:
+    - gradle bootJar
+    - docker compose up -d
+    - sleep 10
+  after_script:
+    - docker compose down --volumes
+  when: manual
+  needs:
+    - job: unit_test
+    - job: module_test
+    - job: smoke_test
+    - job: regress_test
+
+sonarqube:
+  stage: analysis
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  cache:
+    key: "${CI_JOB_NAME}"
+    paths:
+      - .sonar/cache
+  script: gradle sonarqube
+  rules:
+    - if: '$CI_BUILD_REF_NAME != "master" && $CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "merge_request_event"'
+
+get-version:
+  stage: build
+  script:
+    - echo "VERSION=$(gradle -q printVersion)" >> build.env
+  artifacts:
+    reports:
+      dotenv: build.env
+
+artifactory:
+  stage: build
+  script:
+    - gradle bootJar
+    - echo ${CI_ARTIFACTORY_PASSWORD} | docker login -u autum --password-stdin registry.gitlab.com/skillbox-microservices1/users-service
+    - docker build -t registry.gitlab.com/skillbox-microservices1/users-service/users-service:$VERSION .
+    - docker push registry.gitlab.com/skillbox-microservices1/users-service/users-service:$VERSION
+  needs:
+    - job: get-version
+      artifacts: true
+
+deploy-to-feature:
+  stage: deploy
+  when: manual
+  rules:
+    - if: '$CI_COMMIT_REF_NAME != "develop" && $CI_COMMIT_REF_NAME != "master" && $CI_COMMIT_REF_NAME !~ /^.*release.*$/'
+  script:
+    - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-feature.yaml --namespace sn-feature --kubeconfig "$HOME/.kube/config"
+  needs:
+    - job: unit_test
+    - job: sonarqube
+    - job: module_test
+    - job: artifactory
+    - job: get-version
+      artifacts: true
+
+deploy-to-dev:
+  stage: deploy
+  when: manual
+  only:
+    - develop
+  script:
+    - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-dev.yaml --namespace sn-dev --kubeconfig "$HOME/.kube/config"
+  needs:
+    - job: unit_test
+    - job: sonarqube
+    - job: module_test
+    - job: artifactory
+    - job: get-version
+      artifacts: true
+
+deploy-to-pre-prod:
+  stage: deploy
+  when: manual
+  rules:
+    - if: '$CI_COMMIT_REF_NAME =~ /^.*release.*$/'
+  script:
+    - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-pre-prod.yaml --namespace sn-preprod --kubeconfig "$HOME/.kube/config"
+  needs:
+    - job: unit_test
+    - job: sonarqube
+    - job: module_test
+    - job: artifactory
+    - job: smoke_test
+    - job: regress_test
+    - job: get-version
+      artifacts: true
+
+deploy-to-prod:
+  stage: deploy
+  when: manual
+  only:
+    - master
+  script:
+    - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-prod.yaml --namespace sn-prod --kubeconfig "$HOME/.kube/config"
+  needs:
+    - job: unit_test
+    - job: module_test
+    - job: artifactory
+    - job: get-version
+      artifacts: true
