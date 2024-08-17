@@ -124,7 +124,7 @@ deploy-to-pre-prod:
     - if: '$CI_COMMIT_REF_NAME =~ /^.*release.*$/'
   script:
     - '(Get-Content users-chart/Chart.yaml) | %{ $_ -replace "^appVersion:.*$", "appVersion: ${VERSION}" } | Set-Content users-chart/Chart.yaml'
-    - helm upgrade social-network-users users-chart/ -f users-chart/values-preprod.yaml --namespace sn-preprod --kubeconfig "$HOME/.kube/config"
+    - helm upgrade social-network-users users-chart/ -f users-chart/values-pre-prod.yaml --namespace sn-preprod --kubeconfig "$HOME/.kube/config"
   needs:
     - job: unit_test
     - job: sonarqube
