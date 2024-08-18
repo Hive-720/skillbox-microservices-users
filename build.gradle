@@ -9,7 +9,7 @@ plugins {
 }
 
 group = 'com.autum'
-version = '1.0.0'
+version = '1.0.1-SNAPSHOT'
 
 def jmockitVersion = '1.49'
 def mapstructVersion = '1.5.3.Final'
